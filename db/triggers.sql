@@ -1,0 +1,2 @@
+-- Bookstore Database Triggers
+-- This file should contain all database-level triggers.

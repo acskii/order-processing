@@ -1,0 +1,2 @@
+-- Seed Data for Bookstore Database
+-- Sample data for full system demo.

@@ -1,0 +1,2 @@
+-- Bookstore Database Schema
+-- This file should contain all CREATE TABLE statements, constraints, and indexes.
