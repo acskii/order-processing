@@ -6,7 +6,7 @@ import os
 class Config:
     """Base configuration."""
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
-    DATABASE_URL = os.environ.get('DATABASE_URL', 'sqlite:///bookstore.db')
+    DATABASE_URL = os.environ.get('DATABASE_URL', 'mysql+pymysql://bookstore:bookstore@localhost:3306/bookstore')
     SQLALCHEMY_DATABASE_URI = DATABASE_URL
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     UPLOAD_FOLDER = 'static/uploads'

@@ -1,15 +1,18 @@
+version: '3.8'
+
 services:
-  postgres:
-    image: mysql:8.0
+  mysql:
+    image: mysql:8
     container_name: bookstore-db
     environment:
-      POSTGRES_DB: bookstore
-      POSTGRES_USER: root
-      POSTGRES_PASSWORD: root
+      MYSQL_DATABASE: bookstore
+      MYSQL_USER: bookstore
+      MYSQL_PASSWORD: bookstore
+      MYSQL_ROOT_PASSWORD: root
     ports:
-      - "5432:5432"
+      - "3306:3306"
     volumes:
-      # Added ascendingly ordered for alphabetical order of execution
+      - bookstore_data:/var/lib/mysql
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
       - ./db/triggers.sql:/docker-entrypoint-initdb.d/02-triggers.sql
       - ./db/seed_data.sql:/docker-entrypoint-initdb.d/03-seed.sql

@@ -2,7 +2,8 @@
 
 from flask import Flask
 from config import config
-from app.extensions import db, login_manager
+from app.extensions import db
+from app.db_connector import get_session, get_connection
 
 
 def create_app(config_name=None):
