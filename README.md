@@ -32,7 +32,7 @@ This system manages books, publishers, stock levels, orders, sales transactions,
 | Web framework | Flask (Python) |
 | Database ORM | SQLAlchemy |
 | Authentication | Flask-Login (session-based) |
-| Database engine | SQLite (default), PostgreSQL (via Docker) |
+| Database engine | MySQL (via Docker) |
 | Template engine | Jinja2 |
 | Styling | Custom CSS with CSS variables |
 
@@ -42,14 +42,15 @@ This system manages books, publishers, stock levels, orders, sales transactions,
 
 - Python 3.10+
 - Pip
-- (Optional) Docker + Docker Compose for PostgreSQL
+- Docker
+- Docker Compose
 
 ### Setup
 
 ```bash
 # 1. Clone the repository
-git clone <repo-url>
-cd bookstore
+git clone https://github.com/acskii/order-processing
+cd order-processing
 
 # 2. Create and activate a virtual environment
 python3 -m venv venv
@@ -58,32 +59,14 @@ source venv/bin/activate   # On Windows: venv\Scripts\activate
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. (Optional) Start PostgreSQL via Docker
+# 4. Start MySQL via Docker
 docker compose up -d
 
-# 5. (Optional) Set DATABASE_URL for PostgreSQL
-export DATABASE_URL="postgresql://bookstore:bookstore@localhost:5432/bookstore"
-
-# 6. Initialize the database
-# This runs schema.sql and seed_data.sql against the configured database
-python init_db.py
-
-# 7. Run the application
-python run.py
+# 5. Run the application
+python main.py
 ```
 
 The application will be available at `http://localhost:5000`.
-
-### Default Credentials
-
-| Role | Username | Password |
-|------|----------|----------|
-| Admin | admin | admin123 |
-| Customer | alice_customer | alice123 |
-| Customer | bob_shopper | bob123 |
-| Customer | carol_reader | carol123 |
-
-> **Note:** Default passwords are set during initialization. Change them in production.
 
 ## Project Structure
 
@@ -109,37 +92,17 @@ The application will be available at `http://localhost:5000`.
 │   ├── routes/               # Route blueprints
 │   ├── templates/            # HTML templates
 │   └── utils/                # Shared utilities
-└── static/                   # CSS, JS, images
+└── static/                   # CSS, JS, images (static files)
 ```
 
 ## Team Roles
 
 | Member | Responsibility |
 |--------|---------------|
-| Member 1 | Database schema, triggers, seed data, ERD |
-| Member 2 | Application core, authentication, search, shared utilities |
-| Member 3 | Admin routes, book management, publisher orders, reports |
-| Member 4 | Customer routes, shopping cart, checkout, order history, profile |
-
-## Running with SQLite (Default)
-
-No configuration needed. The app connects to `bookstore.db` in the project root on first run.
-
-## Running with PostgreSQL (Docker)
-
-```bash
-# 1. Start the database container
-docker compose up -d
-
-# 2. Set the connection string
-export DATABASE_URL="postgresql://bookstore:bookstore@localhost:5432/bookstore"
-
-# 3. Initialize the database
-python init_db.py
-
-# 4. Run the app
-python run.py
-```
+| ? | Database schema, triggers, seed data, ERD |
+| ? | Application core, authentication, search, shared utilities |
+| ? | Admin routes, book management, publisher orders, reports |
+| ? | Customer routes, shopping cart, checkout, order history, profile |
 
 ## License
 
