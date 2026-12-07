@@ -47,24 +47,37 @@ This system manages books, publishers, stock levels, orders, sales transactions,
 
 ### Setup
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/acskii/order-processing
-cd order-processing
+1. Clone the repository
 
-# 2. Create and activate a virtual environment
-python3 -m venv venv
-source venv/bin/activate   # On Windows: venv\Scripts\activate
+  ```bash
+    git clone https://github.com/acskii/order-processing
+    cd order-processing
+  ```
 
-# 3. Install dependencies
-pip install -r requirements.txt
+2. Create and activate a virtual environment
 
-# 4. Start MySQL via Docker
-docker compose up -d
+  ```bash
+    python3 -m venv venv
+    source venv/bin/activate   # On Windows: venv\Scripts\activate
+  ```
 
-# 5. Run the application
-python main.py
-```
+3. Install dependencies
+
+  ```bash
+    pip install -r requirements.txt
+  ```
+
+4. Start MySQL via Docker
+
+  ```bash
+    docker compose up -d
+  ```
+
+5. Run the application
+
+  ```bash
+    python main.py
+  ```
 
 The application will be available at `http://localhost:5000`.
 
@@ -87,7 +100,7 @@ The application will be available at `http://localhost:5000`.
 │   └── seed_data.sql         # Sample data
 ├── app/                      # Application source code
 │   ├── __init__.py           # App factory
-│   ├── extensions.py         # Extension instances
+│   ├── db_connector.py       # Database connection
 │   ├── models.py             # ORM models
 │   ├── routes/               # Route blueprints
 │   ├── templates/            # HTML templates
