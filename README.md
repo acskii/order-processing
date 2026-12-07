@@ -2,6 +2,19 @@
 
 An online bookstore management system supporting Administrators and Customers. Built as a Flask web application with a relational database backend (SQLite by default, PostgreSQL via Docker).
 
+## Table of Content
+
+- [Overview](#project-overview)
+- [Features](#features)
+- [Prerequisites](#prerequisites)
+- [Quick Start](#quick-start)
+  - [Setup](#setup)
+- [Technologies](#tech-stack)
+- [Routes](#current-routes)
+- [File Structure](#project-structure)
+- [Team](#team-roles)
+- [License](#license)
+
 ## Project Overview
 
 This system manages books, publishers, stock levels, orders, sales transactions, shopping carts, and user accounts. It enforces data integrity through database constraints and triggers.
@@ -24,17 +37,6 @@ This system manages books, publishers, stock levels, orders, sales transactions,
 - **Shared features:**
   - Search books by ISBN, title, category, author, or publisher
   - View individual book details and availability
-
-## Tech Stack
-
-| Component | Technology |
-|-----------|-----------|
-| Web framework | Flask (Python) |
-| Database ORM | SQLAlchemy |
-| Authentication | Flask-Login (session-based) |
-| Database engine | MySQL (via Docker) |
-| Template engine | Jinja2 |
-| Styling | Custom CSS with CSS variables |
 
 ## Quick Start
 
@@ -81,31 +83,16 @@ This system manages books, publishers, stock levels, orders, sales transactions,
 
 The application will be available at `http://localhost:5000`.
 
-## Project Structure
+## Tech Stack
 
-```
-/
-├── main.py                   # Application main
-├── config.py                 # Application configuration
-├── requirements.txt          # Python dependencies
-├── docker-compose.yml        # PostgreSQL container
-├── README.md                 # This file
-├── CONTRIBUTING.md           # Contribution guide
-├── docs/                     # Manual reports, ERD diagrams
-│   └── erd/                  # ERD diagram files
-├── db/                       # Database SQL files
-│   ├── schema.sql            # Table definitions
-│   ├── triggers.sql          # Database triggers
-│   └── seed_data.sql         # Sample data
-└── app/                      # Application source code
-    ├── __init__.py           # App factory
-    ├── db_connector.py       # Database connection
-    ├── models.py             # ORM models
-    ├── routes/               # Route blueprints
-    ├── templates/            # HTML templates
-    ├── utils/                # Shared utilities
-    └── static/               # CSS, JS, images (static files)
-```
+| Component | Technology |
+|-----------|-----------|
+| Web framework | Flask (Python) |
+| Database ORM | SQLAlchemy |
+| Authentication | Flask-Login (session-based) |
+| Database engine | MySQL (via Docker) |
+| Template engine | Jinja2 |
+| Styling | Custom CSS with CSS variables |
 
 ## Current Routes
 
@@ -153,6 +140,32 @@ These are **preset** routes that should help make the process easier, however th
 |-------|--------|-------------|
 | `/search` | GET | Search books by ISBN, title, category, author, publisher |
 | `/books/<isbn>` | GET | View individual book details |
+
+## Project Structure
+
+```
+/
+├── main.py                   # Application main
+├── config.py                 # Application configuration
+├── requirements.txt          # Python dependencies
+├── docker-compose.yml        # PostgreSQL container
+├── README.md                 # This file
+├── CONTRIBUTING.md           # Contribution guide
+├── docs/                     # Manual reports, ERD diagrams
+│   └── erd/                  # ERD diagram files
+├── db/                       # Database SQL files
+│   ├── schema.sql            # Table definitions
+│   ├── triggers.sql          # Database triggers
+│   └── seed_data.sql         # Sample data
+└── app/                      # Application source code
+    ├── __init__.py           # App factory
+    ├── db_connector.py       # Database connection
+    ├── models.py             # ORM models
+    ├── routes/               # Route blueprints
+    ├── templates/            # HTML templates
+    ├── utils/                # Shared utilities
+    └── static/               # CSS, JS, images (static files)
+```
 
 ## Team Roles
 
