@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart — Bookstore{% endblock %}
+{% block content %}
+<h1>Shopping Cart</h1>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Book</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="5" class="empty-state">Your cart is empty.</td></tr>
+    </tbody>
+</table>
+<div class="cart-summary">
+    <h3>Total: <span class="cart-total">--</span></h3>
+    <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary">Proceed to Checkout</a>
+</div>
+{% endblock %}

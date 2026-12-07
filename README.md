@@ -92,21 +92,67 @@ The application will be available at `http://localhost:5000`.
 ├── README.md                 # This file
 ├── CONTRIBUTING.md           # Contribution guide
 ├── docs/                     # Manual reports, ERD diagrams
-│   ├── erd/                  # ERD diagram files
-│   └── relational-schema.md  # Relational schema documentation
+│   └── erd/                  # ERD diagram files
 ├── db/                       # Database SQL files
 │   ├── schema.sql            # Table definitions
 │   ├── triggers.sql          # Database triggers
 │   └── seed_data.sql         # Sample data
-├── app/                      # Application source code
-│   ├── __init__.py           # App factory
-│   ├── db_connector.py       # Database connection
-│   ├── models.py             # ORM models
-│   ├── routes/               # Route blueprints
-│   ├── templates/            # HTML templates
-│   └── utils/                # Shared utilities
-└── static/                   # CSS, JS, images (static files)
+└── app/                      # Application source code
+    ├── __init__.py           # App factory
+    ├── db_connector.py       # Database connection
+    ├── models.py             # ORM models
+    ├── routes/               # Route blueprints
+    ├── templates/            # HTML templates
+    ├── utils/                # Shared utilities
+    └── static/               # CSS, JS, images (static files)
 ```
+
+## Current Routes
+
+These are **preset** routes that should help make the process easier, however this is by no means a way to enforce usage of routes in this structure only. Although, **discussion before changes** is required.
+
+### Admin Routes
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/admin/dashboard` | GET | Admin overview page |
+| `/admin/books` | GET | List all books with stock levels |
+| `/admin/books/add` | POST | Add new book with threshold |
+| `/admin/books/<isbn>/edit` | GET/POST | Edit existing book |
+| `/admin/orders` | GET | List publisher orders |
+| `/admin/orders/<id>/confirm` | POST | Confirm order → updates stock via trigger |
+| `/admin/reports/sales` | GET/POST | Sales report (date range filter) |
+| `/admin/reports/top-customers` | GET | Top 5 customers (last 3 months) |
+| `/admin/reports/top-books` | GET | Top 3 books by category |
+| `/admin/reports/book-order-count` | GET | Order frequency for specific book |
+| `/admin/reports/pending-orders` | GET | Unconfirmed publisher orders |
+
+### Customer Routes
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/cart` | GET | View cart contents with prices |
+| `/cart/add` | POST | Add book to cart |
+| `/cart/remove` | POST | Remove item from cart |
+| `/checkout` | POST | Process cart with credit card validation |
+| `/orders` | GET | View customer's past orders |
+| `/profile` | GET/POST | Edit personal info and password |
+
+### Auth Routes
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/login` | GET/POST | Login form |
+| `/signup` | GET/POST | New customer registration |
+| `/logout` | POST | Logout |
+| `/profile` | GET/POST | Edit profile (shared with customer routes) |
+
+### Shared Routes
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/search` | GET | Search books by ISBN, title, category, author, publisher |
+| `/books/<isbn>` | GET | View individual book details |
 
 ## Team Roles
 

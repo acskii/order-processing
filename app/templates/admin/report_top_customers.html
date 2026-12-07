@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Top Customers Report — Bookstore{% endblock %}
+{% block content %}
+<h1>Top Customers</h1>
+<p class="report-description">Top 5 customers by total spending.</p>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Customer</th>
+            <th>Email</th>
+            <th>Total Spent</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="4" class="empty-state">No data to display. Implementation pending.</td></tr>
+    </tbody>
+</table>
+{% endblock %}

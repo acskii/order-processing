@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Search — Bookstore{% endblock %}
+{% block content %}
+<h1>Search Books</h1>
+<form method="GET" action="{{ url_for('shared.search') }}" class="search-form">
+    <div class="form-row">
+        <div class="form-group" style="flex: 1;">
+            <label for="q">Search</label>
+            <input type="text" id="q" name="q" value="{{ query or '' }}" placeholder="Search by title, author, ISBN, or category...">
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </div>
+</form>
+
+{% if results %}
+<div class="book-grid">
+    {% for book in results %}
+        {% include 'components/book_card.html' %}
+    {% endfor %}
+</div>
+{% elif query %}
+<p class="empty-state">No books found matching "{{ query }}".</p>
+{% endif %}
+{% endblock %}

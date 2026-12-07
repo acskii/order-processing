@@ -12,4 +12,4 @@ def register_blueprints(app):
     app.register_blueprint(auth_bp)
     app.register_blueprint(shared_bp)
     app.register_blueprint(admin_bp, url_prefix='/admin')
-    app.register_blueprint(customer_bp, url_prefix='/customer')
+    app.register_blueprint(customer_bp, url_prefix='/')

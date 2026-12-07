@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Top Books Report — Bookstore{% endblock %}
+{% block content %}
+<h1>Top Books by Category</h1>
+<p class="report-description">Top 3 books in each category by sales volume.</p>
+<div class="report-categories">
+    {% for category, books in reports|groupby('category') %}
+    <div class="report-category">
+        <h3>{{ category }}</h3>
+        <table class="data-table">
+            <thead>
+                <tr><th>Rank</th><th>Title</th><th>Quantity Sold</th></tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="3" class="empty-state">No data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

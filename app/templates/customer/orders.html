@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My Orders — Bookstore{% endblock %}
+{% block content %}
+<h1>Order History</h1>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="4" class="empty-state">No orders yet.</td></tr>
+    </tbody>
+</table>
+{% endblock %}

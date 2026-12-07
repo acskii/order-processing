@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Pending Orders Report — Bookstore{% endblock %}
+{% block content %}
+<h1>Pending Publisher Orders</h1>
+<p class="report-description">Unconfirmed publisher orders waiting for approval.</p>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>ISBN</th>
+            <th>Quantity</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="4" class="empty-state">No pending orders to display. Implementation pending.</td></tr>
+    </tbody>
+</table>
+{% endblock %}

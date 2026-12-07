@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Publisher Orders — Bookstore{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Publisher Orders</h1>
+    <a href="#" class="btn btn-primary">New Order</a>
+</div>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Order ID</th>
+            <th>ISBN</th>
+            <th>Quantity</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="6" class="empty-state">No orders to display. Implementation pending.</td></tr>
+    </tbody>
+</table>
+{% endblock %}

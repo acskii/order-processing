@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Bookstore{% endblock %}
+{% block content %}
+<div class="dashboard">
+    <h1>Admin Dashboard</h1>
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <h3>Total Books</h3>
+            <p class="stat-value">--</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Sales</h3>
+            <p class="stat-value">--</p>
+        </div>
+        <div class="stat-card">
+            <h3>Customers</h3>
+            <p class="stat-value">--</p>
+        </div>
+        <div class="stat-card">
+            <h3>Pending Orders</h3>
+            <p class="stat-value">--</p>
+        </div>
+    </div>
+    <div class="dashboard-actions">
+        <a href="{{ url_for('admin.books') }}" class="btn">Manage Books</a>
+        <a href="{{ url_for('admin.orders') }}" class="btn">Manage Orders</a>
+        <a href="{{ url_for('admin.report_sales') }}" class="btn">Sales Report</a>
+    </div>
+</div>
+{% endblock %}

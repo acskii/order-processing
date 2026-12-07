@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Book Orders Report — Bookstore{% endblock %}
+{% block content %}
+<h1>Book Order Frequency</h1>
+<form method="GET" class="report-form">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="isbn">ISBN</label>
+            <input type="text" id="isbn" name="isbn" placeholder="Enter ISBN">
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Generate Report</button>
+        </div>
+    </div>
+</form>
+<div class="report-results">
+    <p class="empty-state">Enter an ISBN and click Generate Report.</p>
+</div>
+{% endblock %}

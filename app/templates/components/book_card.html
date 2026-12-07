@@ -1,0 +1,7 @@
+<div class="book-card">
+    <h3 class="book-card-title"><a href="{{ url_for('shared.book_detail', isbn=book.isbn) }}">{{ book.title }}</a></h3>
+    <p class="book-card-author">{% for author in book.authors %}{{ author.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+    <p class="book-card-price">{{ format_currency(book.selling_price) }}</p>
+    <p class="book-card-category">{{ book.category }}</p>
+    <p class="book-card-stock">{% if book.stock_quantity > 0 %}In Stock ({{ book.stock_quantity }}){% else %}Out of Stock{% endif %}</p>
+</div>

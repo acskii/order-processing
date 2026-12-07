@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Manage Books — Bookstore{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Manage Books</h1>
+    <a href="#" class="btn btn-primary">Add New Book</a>
+</div>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>ISBN</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td colspan="6" class="empty-state">No books to display. Implementation pending.</td></tr>
+    </tbody>
+</table>
+{% endblock %}

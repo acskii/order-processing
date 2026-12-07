@@ -4,6 +4,11 @@ from flask import Blueprint, render_template, request
 
 shared_bp = Blueprint('shared', __name__)
 
+@shared_bp.route('/')
+def home():
+    """Home page"""
+    return render_template('base.html')
+
 
 @shared_bp.route('/search')
 def search():
