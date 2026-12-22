@@ -8,43 +8,19 @@ query functions import from here to execute SQL against MySQL.
 import os
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import scoped_session, sessionmaker
 
 from config import Config
 
-
-def get_engine():
-    """Create and return a MySQL database engine.
-
-    Reads DATABASE_URL from environment; falls back to config default.
-
-    Returns:
-        SQLAlchemy engine instance.
-    """
-    url = os.environ.get('DATABASE_URL', Config.DATABASE_URL)
-    return create_engine(url, echo=False)
-
+url = os.environ.get('DATABASE_URL', Config.DATABASE_URL)
+_engine = create_engine(url, echo=False)
+_session = scoped_session(sessionmaker(bind=_engine, autoflush=False))
 
 def get_session():
-    """Create and return a new ORM session bound to the engine.
-
-    Returns:
-        SQLAlchemy session instance.
-    """
-    engine = get_engine()
-    Session = sessionmaker(bind=engine)
-    return Session()
-
+    return _session()
 
 def get_connection():
-    """Return a low-level connection from the engine pool.
+    return _engine.connect()
 
-    Usage:
-        with get_connection() as conn:
-            result = conn.execute(text('SELECT ...'))
-
-    Returns:
-        SQLAlchemy connection context manager.
-    """
-    engine = get_engine()
-    return engine.connect()
+def remove_session():
+    _session.remove()
