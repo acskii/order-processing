@@ -1,31 +1,31 @@
 <nav class="navbar">
     <div class="navbar-container">
-        <a href="{{ url_for('shared.home') }}" class="navbar-brand">Bookstore</a>
+        <a href="{{ url_for('shared.home') }}" class="navbar-brand">📖 Bookstore</a>
         <ul class="navbar-links">
-            <li><a href="{{ url_for('shared.search') }}">Search</a></li>
+            <li><a href="{{ url_for('shared.search') }}" class="{{ 'active' if request.endpoint == 'shared.search' else '' }}">Search</a></li>
 
             {% if current_user.is_authenticated %}
                 {% if current_user.is_customer() %}
-                <li><a href="{{ url_for('customer.cart') }}">Cart</a></li>
-                <li><a href="{{ url_for('customer.orders') }}">My Orders</a></li>
-                <li><a href="{{ url_for('auth.profile') }}">Profile</a></li>
+                <li><a href="{{ url_for('customer.cart') }}" class="{{ 'active' if 'customer.cart' in request.endpoint }}">Cart</a></li>
+                <li><a href="{{ url_for('customer.orders') }}" class="{{ 'active' if 'customer.orders' in request.endpoint }}">My Orders</a></li>
+                <li><a href="{{ url_for('auth.profile') }}" class="{{ 'active' if 'auth.profile' in request.endpoint }}">Profile</a></li>
                 <li>
                     <form method="POST" action="{{ url_for('auth.logout') }}" style="display:inline;">
-                        <button type="submit" style="background:none;border:none;color:inherit;cursor:pointer;">Logout</button>
+                        <button type="submit" style="background:none;border:none;color:rgba(255,255,255,0.85);cursor:pointer;font-size:0.95rem;">Logout</button>
                     </form>
                 </li>
                 {% elif current_user.is_admin() %}
-                <li><a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a></li>
-                <li><a href="{{ url_for('auth.profile') }}">Profile</a></li>
+                <li><a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if 'admin.dashboard' in request.endpoint }}">Admin</a></li>
+                <li><a href="{{ url_for('auth.profile') }}" class="{{ 'active' if 'auth.profile' in request.endpoint }}">Profile</a></li>
                 <li>
                     <form method="POST" action="{{ url_for('auth.logout') }}" style="display:inline;">
-                        <button type="submit" style="background:none;border:none;color:inherit;cursor:pointer;">Logout</button>
+                        <button type="submit" style="background:none;border:none;color:rgba(255,255,255,0.85);cursor:pointer;font-size:0.95rem;">Logout</button>
                     </form>
                 </li>
                 {% endif %}
             {% else %}
-                <li><a href="{{ url_for('auth.login') }}">Login</a></li>
-                <li><a href="{{ url_for('auth.signup') }}">Sign Up</a></li>
+                <li><a href="{{ url_for('auth.login') }}" class="{{ 'active' if 'auth.login' in request.endpoint }}">Login</a></li>
+                <li><a href="{{ url_for('auth.signup') }}" class="{{ 'active' if 'auth.signup' in request.endpoint }}">Sign Up</a></li>
             {% endif %}
         </ul>
     </div>
