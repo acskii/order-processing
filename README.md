@@ -9,6 +9,7 @@ An online bookstore management system supporting Administrators and Customers. B
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
   - [Setup](#setup)
+  - [Defaults](#defaults)
 - [Technologies](#tech-stack)
 - [Routes](#current-routes)
 - [File Structure](#project-structure)
@@ -82,6 +83,17 @@ This system manages books, publishers, stock levels, orders, sales transactions,
   ```
 
 The application will be available at `http://localhost:5000`.
+
+### Defaults
+
+There is one **admin** account already seeded from initialization to use.
+
+**Credentials:**
+
+| Username | Password |
+|-----------|-----------|
+| admin | admin123 |
+
 
 ## Tech Stack
 
@@ -172,7 +184,7 @@ These are **preset** routes that should help make the process easier, however th
 | Member | Responsibility |
 |--------|---------------|
 | ? | Database schema, triggers, seed data, ERD |
-| ? | Application core, authentication, search, shared utilities |
+| Andrew Sameh | Application core, authentication, search, shared utilities |
 | ? | Admin routes, book management, publisher orders, reports |
 | ? | Customer routes, shopping cart, checkout, order history, profile |
 

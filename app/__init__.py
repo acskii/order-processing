@@ -1,18 +1,15 @@
-"""Flask application factory."""
+"""Flask application factory"""
 
 from flask import Flask
+from flask_login import LoginManager
+from app.models import Base, User
 from config import config
-# from flask_login import LoginManager
+from .db_connector import session, remove_session, get_engine
+
+login_manager = LoginManager()
+db = session
 
 def create_app(config_name=None):
-    """Application factory pattern.
-
-    Args:
-        config_name: Configuration name ('development', 'production', 'default').
-
-    Returns:
-        Configured Flask application instance.
-    """
     if config_name is None:
         config_name = 'default'
 
@@ -20,16 +17,32 @@ def create_app(config_name=None):
     app = Flask(__name__)
     app.config.from_object(app_config)
 
-    # db.init_app(app)
-    # login_manager.init_app(app)
-    # login_manager.login_view = 'auth.login'
-    # login_manager.login_message_category = 'warning'
+    # Database
+    engine = get_engine()
 
-    # Register blueprints
+    # Close the per-thread Session at end of every request/app-context.
+    @app.teardown_appcontext
+    def _shutdown_session(exception=None):
+        remove_session()
+
+    # Login Management
+    login_manager.init_app(app)
+    login_manager.login_view = 'auth.login'
+    login_manager.login_message_category = 'warning'
+
+    # Load user
+    @login_manager.user_loader
+    def load_user(user_id):
+        try:
+            return db.get(User, int(user_id))
+        except (TypeError, ValueError):
+            return None
+
+    # Blueprints
     from app.routes import register_blueprints
     register_blueprints(app)
 
-    # with app.app_context():
-    #     db.create_all()
+    # Create tables
+    Base.metadata.create_all(engine)
 
     return app

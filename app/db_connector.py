@@ -14,13 +14,13 @@ from config import Config
 
 url = os.environ.get('DATABASE_URL', Config.DATABASE_URL)
 _engine = create_engine(url, echo=False)
-_session = scoped_session(sessionmaker(bind=_engine, autoflush=False))
-
-def get_session():
-    return _session()
+session = scoped_session(sessionmaker(bind=_engine, autoflush=False))
 
 def get_connection():
     return _engine.connect()
 
+def get_engine():
+    return _engine
+
 def remove_session():
-    _session.remove()
+    session.remove()
