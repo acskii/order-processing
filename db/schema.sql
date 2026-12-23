@@ -16,3 +16,46 @@ CREATE TABLE IF NOT EXISTS users (
     created_at           DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at           DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
+
+-- Publishers
+CREATE TABLE IF NOT EXISTS publishers (
+    publisher_id         INT              AUTO_INCREMENT PRIMARY KEY,
+    name                 VARCHAR(100)     NOT NULL UNIQUE,
+    address              VARCHAR(255)     NOT NULL,
+    phone                VARCHAR(25)      NOT NULL
+);
+
+-- Authors
+CREATE TABLE IF NOT EXISTS authors (
+    author_id            INT              AUTO_INCREMENT PRIMARY KEY,
+    first_name           VARCHAR(50)      NOT NULL,
+    last_name            VARCHAR(50)      NOT NULL
+);
+
+-- Books
+CREATE TABLE IF NOT EXISTS books (
+    isbn                 VARCHAR(13)      PRIMARY KEY,
+    title                VARCHAR(200)     NOT NULL,
+    publisher_id         INT              NOT NULL,
+    publication_year     SMALLINT         NOT NULL,
+    price                DECIMAL(8, 2)    NOT NULL,
+    category             VARCHAR(20)      NOT NULL CHECK (category IN ('Science', 'Art', 'Religion', 'History', 'Geography')),
+    quantity_in_stock    INT              NOT NULL DEFAULT 0,
+    threshold            INT              NOT NULL DEFAULT 5,
+    CONSTRAINT fk_books_publisher
+        FOREIGN KEY (publisher_id) REFERENCES publishers(publisher_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+);
+
+-- Book_Author junction table (many-to-many)
+CREATE TABLE IF NOT EXISTS book_authors (
+    book_isbn            VARCHAR(13)      NOT NULL,
+    author_id            INT              NOT NULL,
+    PRIMARY KEY (book_isbn, author_id),
+    CONSTRAINT fk_ba_book
+        FOREIGN KEY (book_isbn) REFERENCES books(isbn)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_ba_author
+        FOREIGN KEY (author_id) REFERENCES authors(author_id)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);

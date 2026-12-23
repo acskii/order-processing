@@ -1,13 +1,16 @@
-"""Customer routes: cart, checkout, order history, profile."""
+"""Customer routes: cart, checkout, order history.
+
+Profile is handled by auth_bp /profile (unified for Admin and Customer).
+"""
 
 from flask import Blueprint, render_template, redirect, url_for, request
-# from flask_login import login_required, current_user
+from flask_login import login_required, current_user
 
 customer_bp = Blueprint('customer', __name__)
 
 
 @customer_bp.route('/cart')
-# @login_required
+@login_required
 def cart():
     """Shopping cart display."""
     # TODO: Implement cart logic
@@ -15,7 +18,7 @@ def cart():
 
 
 @customer_bp.route('/checkout', methods=['GET', 'POST'])
-# @login_required
+@login_required
 def checkout():
     """Checkout form with credit card fields."""
     if request.method == 'POST':
@@ -25,18 +28,8 @@ def checkout():
 
 
 @customer_bp.route('/orders')
-# @login_required
+@login_required
 def orders():
     """Customer's past order history."""
     # TODO: Implement order history query
     return render_template('customer/orders.html')
-
-
-@customer_bp.route('/profile', methods=['GET', 'POST'])
-# @login_required
-def profile():
-    """Edit personal info and password."""
-    if request.method == 'POST':
-        # TODO: Implement profile update
-        return redirect(url_for('customer.profile'))
-    return render_template('customer/profile.html')

@@ -1,26 +1,133 @@
 {% extends "base.html" %}
 {% block title %}Search — Bookstore{% endblock %}
 {% block content %}
+
+<!-- Search Page -->
 <h1>Search Books</h1>
-<form method="GET" action="{{ url_for('shared.search') }}" class="search-form">
-    <div class="form-row">
-        <div class="form-group" style="flex: 1;">
-            <label for="q">Search</label>
-            <input type="text" id="q" name="q" value="{{ query or '' }}" placeholder="Search by title, author, ISBN, or category...">
+
+<form method="GET" class="search-filters-card" id="search-form">
+    <div class="filters-grid">
+        <div>
+            <label class="filter-label" for="filter-title">Title</label>
+            <input type="text" name="q" id="filter-title" class="filter-input"
+                   placeholder="Search by title..."
+                   value="{{ query }}">
         </div>
-        <div class="form-group">
-            <button type="submit" class="btn btn-primary">Search</button>
+        <div>
+            <label class="filter-label" for="filter-isbn">ISBN</label>
+            <input type="text" name="isbn" id="filter-isbn" class="filter-input"
+                   placeholder="978XXXXXXXX"
+                   value="{{ isbn }}"
+                   pattern="[0-9]{13}"
+                   maxlength="13">
         </div>
+        <div>
+            <label class="filter-label" for="filter-author">Author</label>
+            <input type="text" name="author" id="filter-author" class="filter-input"
+                   placeholder="Author name..."
+                   value="{{ author }}">
+        </div>
+        <div>
+            <label class="filter-label" for="filter-publisher">Publisher</label>
+            <input type="text" name="publisher" id="filter-publisher" class="filter-input"
+                   placeholder="Publisher name..."
+                   value="{{ publisher }}">
+        </div>
+    </div>
+    <div class="filters-grid">
+        <div>
+            <label class="filter-label" for="filter-category">Category</label>
+            <select name="category" id="filter-category" class="filter-input">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div></div>
+    </div>
+    <div class="search-buttons">
+        <button type="button" class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+        <button type="submit" class="btn btn-primary">🔍&nbsp; Search</button>
     </div>
 </form>
 
+<!-- Active filter pills -->
+{% if category or author or publisher %}
+<div class="active-filters">
+    {% if category %}
+    <span class="filter-pill">
+        Category: {{ category }}
+        <a href="{{ url_for('shared.search', q=query, isbn=isbn, author=author, publisher=publisher) }}" class="pill-remove" title="Remove category">✕</a>
+    </span>
+    {% endif %}
+    {% if author %}
+    <span class="filter-pill">
+        Author: {{ author }}
+        <a href="{{ url_for('shared.search', q=query, isbn=isbn, category=category, publisher=publisher) }}" class="pill-remove" title="Remove author">✕</a>
+    </span>
+    {% endif %}
+    {% if publisher %}
+    <span class="filter-pill">
+        Publisher: {{ publisher }}
+        <a href="{{ url_for('shared.search', q=query, isbn=isbn, category=category, author=author) }}" class="pill-remove" title="Remove publisher">✕</a>
+    </span>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Results -->
+{% if results or query or isbn %}
+<div class="results-header">
+    <span class="results-count">
+        {{ results|length }} book{{ 's' if results|length != 1 else '' }} found
+    </span>
+</div>
+
 {% if results %}
-<div class="book-grid">
-    {% for book in results %}
-        {% include 'components/book_card.html' %}
+<div class="results-grid">
+    {% for result in results %}
+    <a href="{{ url_for('shared.book_detail', isbn=result.book.isbn) }}" class="book-card-search">
+        <div class="card-title">{{ result.book.title }}</div>
+        <div class="card-authors">
+            {{ result.author_names | join(', ') }}
+        </div>
+        <div class="card-meta">
+            <span class="category-badge">{{ result.book.category }}</span>
+            <span class="card-price">${{ "%.2f"|format(result.book.price) }}</span>
+        </div>
+        <div class="card-footer">
+            {% if result.book.is_out_of_stock() %}
+            <span class="stock-status stock-out">Out of Stock</span>
+            {% elif result.book.is_low_stock() %}
+            <span class="stock-status stock-low">Low Stock ({{ result.book.quantity_in_stock }})</span>
+            {% else %}
+            <span class="stock-status stock-in">In Stock ({{ result.book.quantity_in_stock }})</span>
+            {% endif %}
+            <span class="card-arrow">→</span>
+        </div>
+    </a>
     {% endfor %}
 </div>
-{% elif query %}
-<p class="empty-state">No books found matching "{{ query }}".</p>
+{% else %}
+<div class="empty-state">
+    <span class="empty-icon">🔍</span>
+    <h2>No books found</h2>
+    <p>Try adjusting your search criteria or clear all filters.</p>
+</div>
 {% endif %}
+{% endif %}
+
+{% endblock %}
+{% block scripts %}
+<script>
+function clearFilters() {
+    document.getElementById('search-form').reset();
+    // Remove active filter pills
+    var pills = document.querySelectorAll('.active-filters');
+    pills.forEach(function(p) { p.remove(); });
+    // Navigate to clean search page
+    window.location.href = "{{ url_for('shared.search') }}";
+}
+</script>
 {% endblock %}
