@@ -5,6 +5,7 @@ Profile is handled by auth_bp /profile (unified for Admin and Customer).
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import text
 
 from app import db
@@ -118,10 +119,11 @@ def update_cart():
 
 @customer_bp.route('/checkout', methods=['GET', 'POST'])
 def checkout():
-    """Check the card, then place the order."""
+    """Check the card, then place the order in one transaction."""
     if request.method == 'GET':
         return render_template('customer/checkout.html')
 
+    # Check the card
     card = request.form.get('card_number', '').replace(' ', '').replace('-', '')
     expiry = request.form.get('expiry', '').strip()
 
@@ -133,13 +135,88 @@ def checkout():
         flash('This card has expired, or the date is wrong.', 'error')
         return redirect(url_for('customer.checkout'))
 
-    # TODO part 2: save the order, reduce stock, empty the cart
-    flash('Card is valid.', 'success')
-    return redirect(url_for('customer.cart'))
+    user_id = current_user.id
+    try:
+        # Read the cart and lock these books until we finish
+        items = db.execute(text("""
+            SELECT b.isbn, b.title, b.price, b.quantity_in_stock, c.quantity
+            FROM cart_items c
+            JOIN books b ON c.isbn = b.isbn
+            WHERE c.user_id = :user_id
+            ORDER BY b.isbn
+            FOR UPDATE
+        """), {'user_id': user_id}).mappings().all()
+
+        if not items:
+            db.rollback()
+            flash('Your cart is empty.', 'error')
+            return redirect(url_for('customer.cart'))
+
+        # Make sure there is enough stock
+        for item in items:
+            if item['quantity'] > item['quantity_in_stock']:
+                db.rollback()
+                flash(f"Not enough copies of {item['title']} in stock.", 'error')
+                return redirect(url_for('customer.cart'))
+
+        # Save the order
+        total = sum(item['price'] * item['quantity'] for item in items)
+        result = db.execute(text("""
+            INSERT INTO customer_orders (user_id, total_price)
+            VALUES (:user_id, :total)
+        """), {'user_id': user_id, 'total': total})
+        order_id = result.lastrowid
+
+        for item in items:
+            # Save each book in the order
+            db.execute(text("""
+                INSERT INTO order_items (order_id, isbn, quantity, unit_price)
+                VALUES (:order_id, :isbn, :quantity, :unit_price)
+            """), {'order_id': order_id, 'isbn': item['isbn'],
+                   'quantity': item['quantity'], 'unit_price': item['price']})
+
+            # Reduce the stock
+            db.execute(text("""
+                UPDATE books SET quantity_in_stock = quantity_in_stock - :quantity
+                WHERE isbn = :isbn
+            """), {'quantity': item['quantity'], 'isbn': item['isbn']})
+
+        # Empty the cart, then save everything together
+        db.execute(text("DELETE FROM cart_items WHERE user_id = :user_id"),
+                   {'user_id': user_id})
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        flash('Something went wrong. Your order was not placed.', 'error')
+        return redirect(url_for('customer.cart'))
+
+    flash(f'Order #{order_id} placed. Thank you!', 'success')
+    return redirect(url_for('customer.orders'))
 
 
 @customer_bp.route('/orders')
 def orders():
-    """Customer's past order history."""
-    # TODO: Implement order history query
-    return render_template('customer/orders.html')
+    """Show the customer's past orders, newest first."""
+    rows = db.execute(text("""
+        SELECT o.id, o.order_date, o.total_price,
+               i.isbn, b.title, i.quantity, i.unit_price
+        FROM customer_orders o
+        JOIN order_items i ON o.id = i.order_id
+        JOIN books b ON i.isbn = b.isbn
+        WHERE o.user_id = :user_id
+        ORDER BY o.id DESC
+    """), {'user_id': current_user.id}).mappings().all()
+
+    # One row per book, so group the rows by order
+    my_orders = {}
+    for row in rows:
+        if row['id'] not in my_orders:
+            my_orders[row['id']] = {
+                'id': row['id'],
+                'date': row['order_date'],
+                'total': row['total_price'],
+                'books': [],
+            }
+        my_orders[row['id']]['books'].append(row)
+
+    return render_template('customer/orders.html', orders=my_orders.values())

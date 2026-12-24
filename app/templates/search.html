@@ -87,26 +87,36 @@
 {% if results %}
 <div class="results-grid">
     {% for result in results %}
-    <a href="{{ url_for('shared.book_detail', isbn=result.book.isbn) }}" class="book-card-search">
-        <div class="card-title">{{ result.book.title }}</div>
-        <div class="card-authors">
-            {{ result.author_names | join(', ') }}
-        </div>
-        <div class="card-meta">
-            <span class="category-badge">{{ result.book.category }}</span>
-            <span class="card-price">${{ "%.2f"|format(result.book.price) }}</span>
-        </div>
-        <div class="card-footer">
-            {% if result.book.is_out_of_stock() %}
-            <span class="stock-status stock-out">Out of Stock</span>
-            {% elif result.book.is_low_stock() %}
-            <span class="stock-status stock-low">Low Stock ({{ result.book.quantity_in_stock }})</span>
-            {% else %}
-            <span class="stock-status stock-in">In Stock ({{ result.book.quantity_in_stock }})</span>
-            {% endif %}
-            <span class="card-arrow">→</span>
-        </div>
-    </a>
+    <div>
+        <a href="{{ url_for('shared.book_detail', isbn=result.book.isbn) }}" class="book-card-search">
+            <div class="book-cover cover-{{ result.book.category|lower }}">{{ result.book.title }}</div>
+            <div class="card-title">{{ result.book.title }}</div>
+            <div class="card-authors">
+                {{ result.author_names | join(', ') }}
+            </div>
+            <div class="card-meta">
+                <span class="category-badge">{{ result.book.category }}</span>
+                <span class="card-price">${{ "%.2f"|format(result.book.price) }}</span>
+            </div>
+            <div class="card-footer">
+                {% if result.book.is_out_of_stock() %}
+                <span class="stock-status stock-out">Out of Stock</span>
+                {% elif result.book.is_low_stock() %}
+                <span class="stock-status stock-low">Low Stock ({{ result.book.quantity_in_stock }})</span>
+                {% else %}
+                <span class="stock-status stock-in">In Stock ({{ result.book.quantity_in_stock }})</span>
+                {% endif %}
+                <span class="card-arrow">→</span>
+            </div>
+        </a>
+        {% if current_user.is_authenticated and current_user.is_customer() and not result.book.is_out_of_stock() %}
+        <form method="POST" action="{{ url_for('customer.add_to_cart') }}" style="margin-top:0.5rem;">
+            <input type="hidden" name="isbn" value="{{ result.book.isbn }}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-primary btn-block">Add to Cart</button>
+        </form>
+        {% endif %}
+    </div>
     {% endfor %}
 </div>
 {% else %}

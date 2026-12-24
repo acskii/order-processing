@@ -8,6 +8,7 @@
 
 {% if book %}
 <div class="book-detail-card">
+    <div class="book-cover cover-{{ book.category|lower }}" style="width:140px;">{{ book.title }}</div>
     <div class="detail-title">{{ book.title }}</div>
 
     <div class="detail-row">

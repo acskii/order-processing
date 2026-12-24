@@ -2,17 +2,26 @@
 {% block title %}My Orders — Bookstore{% endblock %}
 {% block content %}
 <h1>Order History</h1>
+{% for order in orders %}
+<h3 style="margin-top:2rem;">Order #{{ order.id }} · {{ order.date.strftime('%d %b %Y, %H:%M') }}</h3>
 <table class="data-table">
     <thead>
-        <tr>
-            <th>Order ID</th>
-            <th>Date</th>
-            <th>Items</th>
-            <th>Total</th>
-        </tr>
+        <tr><th>ISBN</th><th>Book</th><th>Price</th><th>Quantity</th><th>Subtotal</th></tr>
     </thead>
     <tbody>
-        <tr><td colspan="4" class="empty-state">No orders yet.</td></tr>
+        {% for book in order.books %}
+        <tr>
+            <td>{{ book.isbn }}</td>
+            <td>{{ book.title }}</td>
+            <td>${{ "%.2f"|format(book.unit_price) }}</td>
+            <td>{{ book.quantity }}</td>
+            <td>${{ "%.2f"|format(book.unit_price * book.quantity) }}</td>
+        </tr>
+        {% endfor %}
     </tbody>
 </table>
+<p><strong>Total: ${{ "%.2f"|format(order.total) }}</strong></p>
+{% else %}
+<p class="empty-state">No orders yet.</p>
+{% endfor %}
 {% endblock %}
