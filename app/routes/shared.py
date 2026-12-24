@@ -37,7 +37,7 @@ def _row_to_dict(row):
     return {
         'book': row['Book'],
         'author_names': (
-            [n for n in row['author_names'].split(', ') if n]
+            [n for n in row['author_names'].split(',') if n]
             if row['author_names'] else []
         ),
         'publisher_name': row['publisher_name'],
@@ -47,7 +47,14 @@ def _row_to_dict(row):
 # Home
 @shared_bp.route('/')
 def home():
-    return render_template('base.html')
+    """Show up to 5 books from each category on a shelf."""
+    books = db.scalars(select(Book).order_by(Book.category, Book.title)).all()
+    shelf = {}
+    for book in books:
+        row = shelf.setdefault(book.category, [])
+        if len(row) < 5:
+            row.append(book)
+    return render_template('home.html', shelf=shelf)
 
 
 # Search
@@ -69,39 +76,36 @@ def search():
     author = request.args.get('author', '').strip()
     publisher = request.args.get('publisher', '').strip()
 
-    has_filters = any([q, isbn, category, author, publisher])
-    results = []
+    # with no filters, every book is shown
+    query = _base_book_query()
 
-    if has_filters:
-        query = _base_book_query()
+    if isbn:
+        query = query.where(Book.isbn == isbn)
 
-        if isbn:
-            query = query.where(Book.isbn == isbn)
+    if q:
+        query = query.where(Book.title.ilike(f'%{q}%'))
 
-        if q:
-            query = query.where(Book.title.ilike(f'%{q}%'))
+    if category:
+        query = query.where(Book.category == category)
 
-        if category:
-            query = query.where(Book.category == category)
+    if author:
+        author_isbns = (
+            select(BookAuthor.book_isbn)
+            .join(Author, BookAuthor.author_id == Author.author_id)
+            .where(or_(
+                Author.first_name.ilike(f'%{author}%'),
+                Author.last_name.ilike(f'%{author}%'),
+            ))
+        )
+        query = query.where(Book.isbn.in_(author_isbns))
 
-        if author:
-            author_isbns = (
-                select(BookAuthor.book_isbn)
-                .join(Author, BookAuthor.author_id == Author.author_id)
-                .where(or_(
-                    Author.first_name.ilike(f'%{author}%'),
-                    Author.last_name.ilike(f'%{author}%'),
-                ))
-            )
-            query = query.where(Book.isbn.in_(author_isbns))
+    if publisher:
+        query = query.where(Publisher.name.ilike(f'%{publisher}%'))
 
-        if publisher:
-            query = query.where(Publisher.name.ilike(f'%{publisher}%'))
+    query = query.order_by(Book.title.asc(), Book.isbn.asc())
 
-        query = query.order_by(Book.title.asc(), Book.isbn.asc())
-
-        rows = db.execute(query).mappings().all()
-        results = [_row_to_dict(r) for r in rows]
+    rows = db.execute(query).mappings().all()
+    results = [_row_to_dict(r) for r in rows]
 
     # Categories dropdown
     categories = ['Science', 'Art', 'Religion', 'History', 'Geography']

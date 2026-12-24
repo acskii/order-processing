@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Midad{% endblock %}
+{% block content %}
+<div class="home-intro">
+    <div class="home-top">
+        <h1><span class="wipe">Pick a book</span> <em class="wipe">off the shelf</em></h1>
+        <img src="{{ url_for('static', filename='images/mark.svg') }}" alt="">
+    </div>
+    <p>Click a book to see its price and stock.</p>
+    <form method="GET" action="{{ url_for('shared.search') }}" class="home-search">
+        <input type="text" name="q" placeholder="Search by title" aria-label="Search by title">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+<div class="shelf">
+    {% for category, books in shelf.items() %}
+    <section class="bay">
+        <div class="bay-books">
+            {% for book in books %}
+            <a href="{{ url_for('shared.book_detail', isbn=book.isbn) }}" class="spine cover-{{ category|lower }}" title="{{ book.title }}">{{ book.title }}</a>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('shared.search', category=category) }}" class="bay-label">{{ category }}</a>
+    </section>
+    {% endfor %}
+</div>
+{% endblock %}

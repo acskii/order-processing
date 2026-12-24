@@ -1,21 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Top Books Report — Bookstore{% endblock %}
+{% block title %}Top Books — Midad{% endblock %}
 {% block content %}
-<h1>Top Books by Category</h1>
-<p class="report-description">Top 3 books in each category by sales volume.</p>
-<div class="report-categories">
-    {% for category, books in reports|groupby('category') %}
-    <div class="report-category">
-        <h3>{{ category }}</h3>
-        <table class="data-table">
-            <thead>
-                <tr><th>Rank</th><th>Title</th><th>Quantity Sold</th></tr>
-            </thead>
-            <tbody>
-                <tr><td colspan="3" class="empty-state">No data.</td></tr>
-            </tbody>
-        </table>
+<h1>Top Books</h1>
+<p class="report-description">The 3 best-selling books in a category.</p>
+<form method="GET" class="report-form">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                {% for name in categories %}
+                <option {{ 'selected' if name == category }}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Show books</button>
+        </div>
     </div>
-    {% endfor %}
-</div>
+</form>
+<table class="data-table">
+    <thead>
+        <tr><th>Rank</th><th>ISBN</th><th>Book</th><th>Copies sold</th></tr>
+    </thead>
+    <tbody>
+        {% for book in books %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ book.isbn }}</td>
+            <td>{{ book.title }}</td>
+            <td>{{ book.books_sold }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-state">No {{ category }} books sold yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% endblock %}
