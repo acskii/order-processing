@@ -13,11 +13,24 @@
         </tr>
     </thead>
     <tbody>
+        {% for item in items %}
+        <tr>
+            <td><a href="{{ url_for('shared.book_detail', isbn=item.isbn) }}">{{ item.title }}</a></td>
+            <td>${{ "%.2f"|format(item.price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ "%.2f"|format(item.subtotal) }}</td>
+            <td></td>
+        </tr>
+        {% else %}
         <tr><td colspan="5" class="empty-state">Your cart is empty.</td></tr>
+        {% endfor %}
     </tbody>
 </table>
+
+{% if items %}
 <div class="cart-summary">
-    <h3>Total: <span class="cart-total">--</span></h3>
+    <h3>Total: <span class="cart-total">${{ "%.2f"|format(total) }}</span></h3>
     <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary">Proceed to Checkout</a>
 </div>
+{% endif %}
 {% endblock %}

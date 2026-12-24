@@ -2,7 +2,9 @@
 
 Profile is handled by auth_bp /profile (unified for Admin and Customer).
 """
+from sqlalchemy import text
 
+from app import db
 from flask import Blueprint, abort, render_template, redirect, url_for, request
 from flask_login import current_user
 
@@ -16,11 +18,20 @@ def require_customer():
         # if not customer , return forbidden error
         abort(403) 
 
+
 @customer_bp.route('/cart')
 def cart():
-    """Shopping cart display."""
-    # TODO: Implement cart logic
-    return render_template('customer/cart.html')
+    """Show the customer's cart with prices and total."""
+    items = db.execute(text("""
+        SELECT b.isbn, b.title, b.price, c.quantity,
+               b.price * c.quantity AS subtotal
+        FROM cart_items c
+        JOIN books b ON c.isbn = b.isbn
+        WHERE c.user_id = :user_id
+    """), {'user_id': current_user.id}).mappings().all()
+
+    total = sum(item['subtotal'] for item in items)
+    return render_template('customer/cart.html', items=items, total=total)
 
 
 @customer_bp.route('/checkout', methods=['GET', 'POST'])
