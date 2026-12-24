@@ -2,21 +2,25 @@
 
 Profile is handled by auth_bp /profile (unified for Admin and Customer).
 """
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
 from sqlalchemy import text
 
 from app import db
-from flask import flash, Blueprint, abort, render_template, redirect, url_for, request
-from flask_login import current_user
+from app.utils.card import expiry_is_valid
+from app.utils.luhn import luhn_check
 
 customer_bp = Blueprint('customer', __name__)
+
+
 @customer_bp.before_request
 def require_customer():
+    """Only logged-in customers can open these pages."""
     if not current_user.is_authenticated:
-        # if not logged in , return to login page
         return redirect(url_for('auth.login'))
     if not current_user.is_customer():
-        # if not customer , return forbidden error
-        abort(403) 
+        abort(403)
 
 
 @customer_bp.route('/cart')
@@ -32,6 +36,7 @@ def cart():
 
     total = sum(item['subtotal'] for item in items)
     return render_template('customer/cart.html', items=items, total=total)
+
 
 @customer_bp.route('/cart/add', methods=['POST'])
 def add_to_cart():
@@ -69,6 +74,7 @@ def add_to_cart():
     flash('Added to your cart.', 'success')
     return redirect(url_for('customer.cart'))
 
+
 @customer_bp.route('/cart/remove', methods=['POST'])
 def remove_from_cart():
     """Remove a book from the customer's cart."""
@@ -81,6 +87,7 @@ def remove_from_cart():
 
     flash('Removed from your cart.', 'info')
     return redirect(url_for('customer.cart'))
+
 
 @customer_bp.route('/cart/update', methods=['POST'])
 def update_cart():
@@ -108,13 +115,27 @@ def update_cart():
     flash('Cart updated.', 'success')
     return redirect(url_for('customer.cart'))
 
+
 @customer_bp.route('/checkout', methods=['GET', 'POST'])
 def checkout():
-    """Checkout form with credit card fields."""
-    if request.method == 'POST':
-        # TODO: Implement checkout with Luhn validation
+    """Check the card, then place the order."""
+    if request.method == 'GET':
+        return render_template('customer/checkout.html')
+
+    card = request.form.get('card_number', '').replace(' ', '').replace('-', '')
+    expiry = request.form.get('expiry', '').strip()
+
+    if not 13 <= len(card) <= 19 or not luhn_check(card):
+        flash('Invalid card number.', 'error')
         return redirect(url_for('customer.checkout'))
-    return render_template('customer/checkout.html')
+
+    if not expiry_is_valid(expiry):
+        flash('This card has expired, or the date is wrong.', 'error')
+        return redirect(url_for('customer.checkout'))
+
+    # TODO part 2: save the order, reduce stock, empty the cart
+    flash('Card is valid.', 'success')
+    return redirect(url_for('customer.cart'))
 
 
 @customer_bp.route('/orders')
