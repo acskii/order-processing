@@ -69,6 +69,44 @@ def add_to_cart():
     flash('Added to your cart.', 'success')
     return redirect(url_for('customer.cart'))
 
+@customer_bp.route('/cart/remove', methods=['POST'])
+def remove_from_cart():
+    """Remove a book from the customer's cart."""
+    isbn = request.form.get('isbn', '')
+    db.execute(text("""
+        DELETE FROM cart_items
+        WHERE user_id = :user_id AND isbn = :isbn
+    """), {'user_id': current_user.id, 'isbn': isbn})
+    db.commit()
+
+    flash('Removed from your cart.', 'info')
+    return redirect(url_for('customer.cart'))
+
+@customer_bp.route('/cart/update', methods=['POST'])
+def update_cart():
+    """Change the quantity of a book in the cart."""
+    isbn = request.form.get('isbn', '')
+    quantity = request.form.get('quantity', type=int)
+
+    stock = db.execute(
+        text("SELECT quantity_in_stock FROM books WHERE isbn = :isbn"),
+        {'isbn': isbn},
+    ).scalar()
+    if stock is None:
+        abort(404)
+
+    if quantity is None or quantity < 1 or quantity > stock:
+        flash(f'Please choose a quantity from 1 to {stock}.', 'error')
+        return redirect(url_for('customer.cart'))
+
+    db.execute(text("""
+        UPDATE cart_items SET quantity = :quantity
+        WHERE user_id = :user_id AND isbn = :isbn
+    """), {'quantity': quantity, 'user_id': current_user.id, 'isbn': isbn})
+    db.commit()
+
+    flash('Cart updated.', 'success')
+    return redirect(url_for('customer.cart'))
 
 @customer_bp.route('/checkout', methods=['GET', 'POST'])
 def checkout():
