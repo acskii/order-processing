@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from sqlalchemy import select
+from sqlalchemy import select, text
 from app import db
 from app.models import User
 
@@ -118,6 +118,9 @@ def login():
 @login_required
 def logout():
     username = current_user.username
+    db.execute(text("DELETE FROM cart_items WHERE user_id = :user_id"),
+               {'user_id': current_user.id})
+    db.commit()
     logout_user()
     flash(f'Goodbye, {username}. See you soon!', 'info')
     return redirect(url_for('auth.login'))
