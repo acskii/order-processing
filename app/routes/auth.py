@@ -1,3 +1,5 @@
+import re
+
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -7,6 +9,7 @@ from app.models import User
 
 auth_bp = Blueprint('auth', __name__)
 
+
 # Helpers
 def _user_by_username(username):
     return db.scalars(select(User).where(User.username == username)).first()
@@ -14,6 +17,7 @@ def _user_by_username(username):
 
 def _user_by_email(email):
     return db.scalars(select(User).where(User.email == email)).first()
+
 
 # Registration
 @auth_bp.route('/signup', methods=['GET', 'POST'])
@@ -32,8 +36,22 @@ def signup():
         shipping_address = request.form.get('shipping_address', '').strip()
 
         if not all([username, password, password_confirm,
-                    first_name, last_name, email, phone]):
-            flash('All fields except shipping address are required.', 'error')
+                    first_name, last_name, email, phone, shipping_address]):
+            flash('All fields are required.', 'error')
+            return render_template('auth/signup.html', form=request.form)
+
+        # Same limits as the columns in schema.sql
+        if (len(username) > 50 or len(first_name) > 50 or len(last_name) > 50
+                or len(email) > 120 or len(shipping_address) > 255):
+            flash('One of the fields is too long.', 'error')
+            return render_template('auth/signup.html', form=request.form)
+
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+            flash('Please enter a valid email address.', 'error')
+            return render_template('auth/signup.html', form=request.form)
+
+        if not re.fullmatch(r'\+?[0-9]{8,15}', phone):
+            flash('Please enter a valid phone number.', 'error')
             return render_template('auth/signup.html', form=request.form)
 
         if len(password) < 6:
@@ -61,7 +79,7 @@ def signup():
             last_name=last_name,
             email=email,
             phone=phone,
-            shipping_address=shipping_address or None,
+            shipping_address=shipping_address,
             role='Customer',
         )
         db.add(new_user)
@@ -95,14 +113,14 @@ def login():
         if user is None:
             flash('Invalid username or password.', 'warning')
             return render_template('auth/login.html')
-        
+
         stored_hash = user.password_hash
         password_ok = check_password_hash(stored_hash, password)
 
         if not password_ok:
             flash('Invalid username or password.', 'warning')
             return render_template('auth/login.html')
-        
+
         login_user(user, remember=remember)
         flash(f'Welcome back, {user.first_name}!', 'success')
 
@@ -118,6 +136,7 @@ def login():
 @login_required
 def logout():
     username = current_user.username
+    # Logging out empties the cart
     db.execute(text("DELETE FROM cart_items WHERE user_id = :user_id"),
                {'user_id': current_user.id})
     db.commit()
@@ -198,4 +217,3 @@ def profile():
             return redirect(url_for('auth.profile'))
 
     return render_template('auth/profile.html', user=current_user)
-
