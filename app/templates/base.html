@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Bookstore{% endblock %}</title>
+    <title>{% block title %}Midad{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/mark.svg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head %}{% endblock %}
 </head>
@@ -16,7 +17,15 @@
     </main>
 
     <footer class="footer">
-        <p>&copy; 2026 Bookstore. All rights reserved.</p>
+        <div class="footer-inner">
+            <img src="{{ url_for('static', filename='images/logo-light.svg') }}" alt="Midad">
+            <nav aria-label="Categories">
+                {% for name in ['Science', 'Art', 'Religion', 'History', 'Geography'] %}
+                <a href="{{ url_for('shared.search', category=name) }}">{{ name }}</a>
+                {% endfor %}
+            </nav>
+            <p>&copy; 2026 Midad</p>
+        </div>
     </footer>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
