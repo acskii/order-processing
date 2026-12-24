@@ -1,193 +1,264 @@
-# Online Bookstore — Database Project
+<div align="center">
 
-An online bookstore management system supporting Administrators and Customers. Built as a Flask web application with a relational database backend (SQLite by default, PostgreSQL via Docker).
+<img src="docs/images/midad-logo.png" alt="Midad logo" width="420">
 
-## Table of Content
+# Midad | مِدادٌ
 
-- [Overview](#project-overview)
+**An online bookstore and order processing system**
+
+*Midad (مِدادٌ) means "ink" in classical Arabic.*
+
+![Python](https://img.shields.io/badge/Python-3.10+-2b1a66)
+![Flask](https://img.shields.io/badge/Flask-3.1-2b1a66)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-2b1a66)
+![Docker](https://img.shields.io/badge/Docker-Compose-2b1a66)
+
+</div>
+
+---
+
+## Course
+
+| | |
+|---|---|
+| **Course** | Database Systems |
+| **Course code** | CC471 |
+| **Semester** | Fall 2026 |
+| **Instructor** | Prof. Dr. Yousry Taha |
+| **Program** | Computer and Communications, Specialized Scientific Programs |
+| **Faculty** | Faculty of Engineering |
+| **University** | Alexandria University |
+
+## Team
+
+| Name | ID |
+|---|---|
+| Andrew Sameh | 9489 |
+| Galal Tamman | 9453 |
+| Mazen Elkashlan | 9445 |
+| Mohamed Hassan | 9646 |
+
+## Contents
+
+- [About](#about)
 - [Features](#features)
+- [Tech stack](#tech-stack)
 - [Prerequisites](#prerequisites)
-- [Quick Start](#quick-start)
-  - [Setup](#setup)
-  - [Defaults](#defaults)
-- [Technologies](#tech-stack)
-- [Routes](#current-routes)
-- [File Structure](#project-structure)
-- [Team](#team-roles)
-- [License](#license)
+- [Getting started](#getting-started)
+- [Test accounts](#test-accounts)
+- [Database](#database)
+- [Pages](#pages)
+- [Project structure](#project-structure)
+- [Settings](#settings)
+- [Common problems](#common-problems)
 
-## Project Overview
+## About
 
-This system manages books, publishers, stock levels, orders, sales transactions, shopping carts, and user accounts. It enforces data integrity through database constraints and triggers.
+Midad is a bookstore with two kinds of users. **Customers** search for books, fill a cart and
+check out. **Admins** manage the books and stock, order from publishers and read sales reports.
 
-### Features
+![Home page](docs/images/home.png)
 
-- **Admin capabilities:**
-  - Add, modify, and search books
-  - Manage publisher replenishment orders (place, confirm)
-  - Generate reports (sales totals, top customers, top books, order counts, pending orders)
-  - All stock integrity enforced by database triggers
+## Features
 
-- **Customer capabilities:**
-  - Register and manage accounts
-  - Search books by any attribute
-  - Manage shopping cart (add, view, remove items)
-  - Checkout with credit card validation (Luhn algorithm)
-  - View order history
+**Customers**
+- Sign up, log in, and edit their details and password
+- Search by title, ISBN, author, publisher or category
+- Add, update and remove books in the cart, limited by the stock
+- Check out with a checked card number and expiry date
+- See past orders with the price paid at the time
 
-- **Shared features:**
-  - Search books by ISBN, title, category, author, or publisher
-  - View individual book details and availability
+**Admins**
+- Add books with one or more authors, and edit their details and stock
+- See the number of books and customers, and the total sales
+- Reports: sales between two dates, top 5 customers in the last 3 months, top 3 books in a category
 
-## Quick Start
+**In progress**
+- Publisher orders: created when stock drops below the threshold, and added to the stock when confirmed
+- Reports: times a book was ordered, pending publisher orders
 
-### Prerequisites
+## Tech stack
 
-- Python 3.10+
-- Pip
-- Docker
-- Docker Compose
+| Part | Technology |
+|---|---|
+| Language | Python 3.10+ |
+| Web framework | Flask 3.1 |
+| Database | MySQL 8.0, running in Docker |
+| Database access | SQLAlchemy 2.1 and PyMySQL, with hand-written SQL for the cart, checkout and reports |
+| Login | Flask-Login, with passwords stored as PBKDF2 hashes |
+| Pages | Jinja2 templates, plain CSS and JavaScript |
 
-### Setup
+## Prerequisites
 
-1. Clone the repository
+| Tool | Version | Check it with |
+|---|---|---|
+| Python | 3.10 or newer | `python3 --version` |
+| pip and venv | Come with Python | `pip --version` |
+| Docker | Any recent version | `docker --version` |
+| Docker Compose | v2 | `docker compose version` |
+| Git | Any recent version | `git --version` |
 
-  ```bash
-    git clone https://github.com/acskii/order-processing
-    cd order-processing
-  ```
+On Ubuntu, install the Python tools and Git with:
 
-2. Create and activate a virtual environment
-
-  ```bash
-    python3 -m venv venv
-    source venv/bin/activate   # On Windows: venv\Scripts\activate
-  ```
-
-3. Install dependencies
-
-  ```bash
-    pip install -r requirements.txt
-  ```
-
-4. Start MySQL via Docker
-
-  ```bash
-    docker compose up -d
-  ```
-
-5. Run the application
-
-  ```bash
-    python main.py
-  ```
-
-The application will be available at `http://localhost:5000`.
-
-### Defaults
-
-There is one **admin** account already seeded from initialization to use.
-
-**Credentials:**
-
-| Username | Password |
-|-----------|-----------|
-| admin | admin123 |
-
-
-## Tech Stack
-
-| Component | Technology |
-|-----------|-----------|
-| Web framework | Flask (Python) |
-| Database ORM | SQLAlchemy |
-| Authentication | Flask-Login (session-based) |
-| Database engine | MySQL (via Docker) |
-| Template engine | Jinja2 |
-| Styling | Custom CSS with CSS variables |
-
-## Current Routes
-
-These are **preset** routes that should help make the process easier, however this is by no means a way to enforce usage of routes in this structure only. Although, **discussion before changes** is required.
-
-### Admin Routes
-
-| Route | Method | Description |
-|-------|--------|-------------|
-| `/admin/dashboard` | GET | Admin overview page |
-| `/admin/books` | GET | List all books with stock levels |
-| `/admin/books/add` | POST | Add new book with threshold |
-| `/admin/books/<isbn>/edit` | GET/POST | Edit existing book |
-| `/admin/orders` | GET | List publisher orders |
-| `/admin/orders/<id>/confirm` | POST | Confirm order → updates stock via trigger |
-| `/admin/reports/sales` | GET/POST | Sales report (date range filter) |
-| `/admin/reports/top-customers` | GET | Top 5 customers (last 3 months) |
-| `/admin/reports/top-books` | GET | Top 3 books by category |
-| `/admin/reports/book-order-count` | GET | Order frequency for specific book |
-| `/admin/reports/pending-orders` | GET | Unconfirmed publisher orders |
-
-### Customer Routes
-
-| Route | Method | Description |
-|-------|--------|-------------|
-| `/cart` | GET | View cart contents with prices |
-| `/cart/add` | POST | Add book to cart |
-| `/cart/remove` | POST | Remove item from cart |
-| `/checkout` | POST | Process cart with credit card validation |
-| `/orders` | GET | View customer's past orders |
-| `/profile` | GET/POST | Edit personal info and password |
-
-### Auth Routes
-
-| Route | Method | Description |
-|-------|--------|-------------|
-| `/login` | GET/POST | Login form |
-| `/signup` | GET/POST | New customer registration |
-| `/logout` | POST | Logout |
-| `/profile` | GET/POST | Edit profile (shared with customer routes) |
-
-### Shared Routes
-
-| Route | Method | Description |
-|-------|--------|-------------|
-| `/search` | GET | Search books by ISBN, title, category, author, publisher |
-| `/books/<isbn>` | GET | View individual book details |
-
-## Project Structure
-
-```
-/
-├── main.py                   # Application main
-├── config.py                 # Application configuration
-├── requirements.txt          # Python dependencies
-├── docker-compose.yml        # PostgreSQL container
-├── README.md                 # This file
-├── CONTRIBUTING.md           # Contribution guide
-├── docs/                     # Manual reports, ERD diagrams
-│   └── erd/                  # ERD diagram files
-├── db/                       # Database SQL files
-│   ├── schema.sql            # Table definitions
-│   ├── triggers.sql          # Database triggers
-│   └── seed_data.sql         # Sample data
-└── app/                      # Application source code
-    ├── __init__.py           # App factory
-    ├── db_connector.py       # Database connection
-    ├── models.py             # ORM models
-    ├── routes/               # Route blueprints
-    ├── templates/            # HTML templates
-    ├── utils/                # Shared utilities
-    └── static/               # CSS, JS, images (static files)
+```bash
+sudo apt install -y python3 python3-venv python3-pip git
 ```
 
-## Team Roles
+## Getting started
 
-| Member | Responsibility |
-|--------|---------------|
-| ? | Database schema, triggers, seed data, ERD |
-| Andrew Sameh | Application core, authentication, search, shared utilities |
-| ? | Admin routes, book management, publisher orders, reports |
-| ? | Customer routes, shopping cart, checkout, order history, profile |
+**1. Get the project**
 
-## License
+```bash
+git clone https://github.com/acskii/order-processing.git
+cd order-processing
+```
 
-This project is for academic purposes.
+**2. Install the packages**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**3. Start the database**
+
+```bash
+docker compose up -d
+```
+
+Wait about 30 seconds the first time, while MySQL creates the tables and sample books.
+
+**4. Run the site**
+
+```bash
+python main.py
+```
+
+Open <http://localhost:5000>.
+
+## Test accounts
+
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin` | `admin123` |
+| Customer | Create one from **Sign up** | |
+
+To place an order, use this fake card. No money is charged, and card details are never saved.
+
+| Card number | Expiry | CVV |
+|---|---|---|
+| `4242 4242 4242 4242` | `12/30` | `123` |
+
+## Database
+
+| Table | What it holds |
+|---|---|
+| `users` | Customers and admins |
+| `publishers` | Publisher names, addresses and phone numbers |
+| `authors` | Author names |
+| `books` | Book details, price, stock and threshold |
+| `book_authors` | Which authors wrote which book |
+| `cart_items` | Books in each customer's cart |
+| `customer_orders` | One row for each completed order |
+| `order_items` | The books in each order, with the price paid |
+
+- **Checkout is one transaction.** The order is saved, the stock goes down and the cart is emptied
+  together, or nothing changes. The books are locked with `SELECT ... FOR UPDATE`, so two customers
+  can't buy the same last copy.
+- **Old orders keep their price.** `order_items.unit_price` stores what the customer paid, so
+  changing a book's price doesn't change past orders.
+- **Rules live in the database too.** Primary keys, foreign keys and `CHECK` constraints reject bad data.
+
+The ER diagram is in [`docs/erd`](docs/erd).
+
+**After changing any file in `db/`, rebuild the database.** This deletes all local data:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+**To open MySQL:**
+
+```bash
+docker exec -it bookstore-db mysql -ubookstore -pbookstore bookstore
+```
+
+## Pages
+
+| Page | Address | Who can open it |
+|---|---|---|
+| Home | `/` | Everyone |
+| Books and search | `/search` | Everyone |
+| One book | `/book/<isbn>` | Everyone |
+| Log in, sign up | `/login`, `/signup` | Everyone |
+| Profile | `/profile` | Logged-in users |
+| Cart | `/cart` | Customers |
+| Checkout | `/checkout` | Customers |
+| My orders | `/orders` | Customers |
+| Dashboard | `/admin/` | Admins |
+| Manage books | `/admin/books` | Admins |
+| Add a book | `/admin/books/add` | Admins |
+| Edit a book | `/admin/books/<isbn>/edit` | Admins |
+| Publisher orders | `/admin/orders` | Admins |
+| Sales report | `/admin/report/sales` | Admins |
+| Top customers | `/admin/report/top-customers` | Admins |
+| Top books | `/admin/report/top-books` | Admins |
+| Times a book was ordered | `/admin/report/book-orders` | Admins |
+| Pending publisher orders | `/admin/report/pending-orders` | Admins |
+
+## Project structure
+
+```text
+order-processing/
+├── main.py                 # starts the site
+├── config.py               # settings
+├── requirements.txt        # Python packages
+├── docker-compose.yml      # MySQL container
+├── db/
+│   ├── schema.sql          # tables
+│   ├── triggers.sql        # triggers
+│   └── seed_data.sql       # sample data
+├── docs/
+│   ├── erd/                # ER diagram
+│   └── images/             # README pictures
+└── app/
+    ├── models.py           # user and book classes
+    ├── db_connector.py     # database connection
+    ├── routes/             # auth, shared, customer and admin pages
+    ├── utils/              # card checks and report queries
+    ├── templates/          # HTML pages
+    └── static/             # CSS, JavaScript, fonts and logo
+```
+
+## Settings
+
+The defaults work without any setup. To change them, set these environment variables:
+
+| Variable | Default |
+|---|---|
+| `DATABASE_URL` | `mysql+pymysql://bookstore:bookstore@localhost:3306/bookstore` |
+| `SECRET_KEY` | A development key. Change it before putting the site online |
+
+## Common problems
+
+| Problem | Fix |
+|---|---|
+| `Can't connect to MySQL server` | Run `docker compose up -d` and wait 30 seconds |
+| Port `3306` is already in use | Stop the MySQL that is already running on your computer |
+| `Table ... doesn't exist` | Rebuild the database with the two commands above |
+| `ModuleNotFoundError` | Run `source venv/bin/activate`, then install the packages again |
+| The page looks old after an update | Press `Ctrl+Shift+R` |
+
+## Working on the project
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Work on your own branch, and open a pull request to `main`.
+
+---
+
+<div align="center">
+
+Made for the Database Systems course at Alexandria University, for academic use only.
+
+</div>
