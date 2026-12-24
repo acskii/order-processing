@@ -6,8 +6,6 @@
 
 **An online bookstore and order processing system**
 
-*Midad (مِدادٌ) means "ink" in classical Arabic.*
-
 ![Python](https://img.shields.io/badge/Python-3.10+-2b1a66)
 ![Flask](https://img.shields.io/badge/Flask-3.1-2b1a66)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-2b1a66)
