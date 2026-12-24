@@ -1,9 +1,19 @@
+from flask import Blueprint, abort, redirect, render_template, url_for
+from flask_login import current_user
 """Admin routes"""
 
 from flask import Blueprint, render_template
 # from flask_login import login_required, current_user
 
 admin_bp = Blueprint('admin', __name__)
+
+@admin_bp.before_request
+def require_admin():
+    """Only logged-in admins can open these pages."""
+    if not current_user.is_authenticated:
+        return redirect(url_for('auth.login'))
+    if not current_user.is_admin():
+        abort(403)
 
 
 @admin_bp.route('/')
