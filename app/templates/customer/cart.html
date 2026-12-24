@@ -13,11 +13,37 @@
         </tr>
     </thead>
     <tbody>
+        {% for item in items %}
+        <tr>
+            <td><a href="{{ url_for('shared.book_detail', isbn=item.isbn) }}">{{ item.title }}</a></td>
+            <td>${{ "%.2f"|format(item.price) }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('customer.update_cart') }}"
+                      style="display:flex; gap:0.5rem; align-items:center;">
+                    <input type="hidden" name="isbn" value="{{ item.isbn }}">
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" required
+                           style="width:70px; padding:0.5rem;">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </form>
+            </td>
+            <td>${{ "%.2f"|format(item.subtotal) }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('customer.remove_from_cart') }}">
+                    <input type="hidden" name="isbn" value="{{ item.isbn }}">
+                    <button type="submit" class="btn btn-secondary">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
         <tr><td colspan="5" class="empty-state">Your cart is empty.</td></tr>
+        {% endfor %}
     </tbody>
 </table>
+
+{% if items %}
 <div class="cart-summary">
-    <h3>Total: <span class="cart-total">--</span></h3>
+    <h3>Total: <span class="cart-total">${{ "%.2f"|format(total) }}</span></h3>
     <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary">Proceed to Checkout</a>
 </div>
+{% endif %}
 {% endblock %}

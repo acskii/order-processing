@@ -111,3 +111,24 @@ INSERT INTO book_authors (book_isbn, author_id) VALUES
 INSERT INTO book_authors (book_isbn, author_id) VALUES
     ('9780262033849', 3),
     ('9780262033849', 4);
+
+-- Extra sample books
+INSERT INTO books (isbn, title, publisher_id, publication_year, price, category, quantity_in_stock, threshold) VALUES
+    ('9780000000011', 'Colour and Light', 3, 2018, 37.50, 'Art', 16, 5),
+    ('9780000000012', 'Drawing for Beginners', 4, 2021, 24.99, 'Art', 28, 6),
+    ('9780000000013', 'World Religions: An Overview', 4, 2015, 32.00, 'Religion', 14, 5),
+    ('9780000000014', 'Faith and Society', 2, 2019, 27.75, 'Religion', 19, 5),
+    ('9780000000015', 'Alexandria Through the Ages', 3, 2020, 45.00, 'History', 21, 6),
+    ('9780000000016', 'Trade Routes of the Old World', 2, 2014, 38.25, 'History', 11, 5),
+    ('9780000000017', 'Rivers and Deltas', 2, 2017, 41.50, 'Geography', 13, 5),
+    ('9780000000018', 'Climate and Cities', 4, 2022, 36.99, 'Geography', 17, 5);
+
+INSERT INTO book_authors (book_isbn, author_id) VALUES
+    ('9780000000011', 10),
+    ('9780000000012', 6),
+    ('9780000000013', 11),
+    ('9780000000014', 12),
+    ('9780000000015', 12),
+    ('9780000000016', 7),
+    ('9780000000017', 3),
+    ('9780000000018', 10);

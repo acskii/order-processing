@@ -59,3 +59,33 @@ CREATE TABLE IF NOT EXISTS book_authors (
         FOREIGN KEY (author_id) REFERENCES authors(author_id)
         ON UPDATE CASCADE ON DELETE CASCADE
 );
+
+-- Cart items
+CREATE TABLE IF NOT EXISTS cart_items (
+    user_id     INT          NOT NULL,
+    isbn        VARCHAR(13)  NOT NULL,
+    quantity    INT          NOT NULL CHECK (quantity > 0),
+    PRIMARY KEY (user_id, isbn),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (isbn) REFERENCES books(isbn) ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+-- Customer orders: one row per completed order
+CREATE TABLE IF NOT EXISTS customer_orders (
+    id              INT             AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT             NOT NULL,
+    order_date      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total_price     DECIMAL(10,2)   NOT NULL CHECK (total_price > 0),
+    FOREIGN KEY     (user_id)       REFERENCES users(id) 
+);
+
+-- Order items: the books inside each order
+CREATE TABLE IF NOT EXISTS order_items (
+    order_id        INT             NOT NULL,
+    isbn            VARCHAR(13)     NOT NULL,
+    quantity        INT             NOT NULL CHECK (quantity > 0),
+    unit_price      DECIMAL(8,2)    NOT NULL CHECK (unit_price > 0),
+    PRIMARY KEY                     (order_id , isbn),
+    FOREIGN KEY     (order_id)      REFERENCES customer_orders(id),
+    FOREIGN KEY     (isbn)          REFERENCES books(isbn)       
+);

@@ -5,14 +5,13 @@
 <form method="POST" class="checkout-form">
     <h2>Shipping Address</h2>
     <div class="form-group">
-        <label for="address">Address</label>
-        <!-- <input type="text" id="address" name="address" value="{{ current_user.shipping_address or '' }}" required> -->
+        <p>{{ current_user.shipping_address or 'No address saved. Add one in your Profile.' }}</p>
     </div>
 
     <h2>Payment Information</h2>
     <div class="form-group">
         <label for="card_number">Card Number</label>
-        <input type="text" id="card_number" name="card_number" placeholder="1234 5678 9012 3456" required>
+        <input type="text" id="card_number" name="card_number" placeholder="4242 4242 4242 4242" required>
     </div>
     <div class="form-row">
         <div class="form-group">
