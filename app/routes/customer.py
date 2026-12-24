@@ -3,11 +3,17 @@
 Profile is handled by auth_bp /profile (unified for Admin and Customer).
 """
 
-from flask import Blueprint, render_template, redirect, url_for, request
-from flask_login import login_required, current_user
+from flask import Blueprint, abort, render_template, redirect, url_for, request
 
 customer_bp = Blueprint('customer', __name__)
-
+@customer_bp.before_request
+def require_customer():
+    if not current_user.is_authenticated:
+        # if not logged in , return to login page
+        return redirect(url_for('auth.login'))
+    if not current_user.is_customer():
+        # if not customer , return forbidden error
+        abort(403) 
 
 @customer_bp.route('/cart')
 @login_required
