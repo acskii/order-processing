@@ -3,21 +3,40 @@
 {% block content %}
 <div class="page-header">
     <h1>Manage Books</h1>
-    <a href="#" class="btn btn-primary">Add New Book</a>
+    <a href="{{ url_for('admin.add_book') }}" class="btn btn-primary">Add New Book</a>
 </div>
+
+<p>
+    <strong>{{ books|length }}</strong> books ·
+    <strong>{{ books|sum(attribute='quantity_in_stock') }}</strong> copies in stock
+</p>
+
 <table class="data-table">
     <thead>
         <tr>
             <th>ISBN</th>
             <th>Title</th>
+            <th>Publisher</th>
             <th>Category</th>
             <th>Price</th>
             <th>Stock</th>
-            <th>Actions</th>
+            <th>Threshold</th>
         </tr>
     </thead>
     <tbody>
-        <tr><td colspan="6" class="empty-state">No books to display. Implementation pending.</td></tr>
+        {% for book in books %}
+        <tr>
+            <td>{{ book.isbn }}</td>
+            <td>{{ book.title }}</td>
+            <td>{{ book.publisher }}</td>
+            <td>{{ book.category }}</td>
+            <td>${{ "%.2f"|format(book.price) }}</td>
+            <td>{{ book.quantity_in_stock }}</td>
+            <td>{{ book.threshold }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-state">No books yet.</td></tr>
+        {% endfor %}
     </tbody>
 </table>
 {% endblock %}

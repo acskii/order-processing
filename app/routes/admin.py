@@ -1,11 +1,19 @@
-from flask import Blueprint, abort, redirect, render_template, url_for
-from flask_login import current_user
-"""Admin routes"""
+"""Admin routes: books, publisher orders, reports."""
 
-from flask import Blueprint, render_template
-# from flask_login import login_required, current_user
+import re
+from datetime import date
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+from app import db
+
+CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
 
 admin_bp = Blueprint('admin', __name__)
+
 
 @admin_bp.before_request
 def require_admin():
@@ -17,7 +25,6 @@ def require_admin():
 
 
 @admin_bp.route('/')
-# @login_required
 def dashboard():
     """Admin overview dashboard."""
     # TODO: Implement dashboard with summary stats
@@ -25,15 +32,108 @@ def dashboard():
 
 
 @admin_bp.route('/books')
-# @login_required
 def books():
-    """Book listing and management."""
-    # TODO: Implement book listing
-    return render_template('admin/books.html')
+    """List all books with their stock."""
+    all_books = db.execute(text("""
+        SELECT b.isbn, b.title, b.category, b.price,
+               b.quantity_in_stock, b.threshold, p.name AS publisher
+        FROM books b
+        JOIN publishers p ON b.publisher_id = p.publisher_id
+        ORDER BY b.title
+    """)).mappings().all()
+    return render_template('admin/books.html', books=all_books)
+
+
+@admin_bp.route('/books/add', methods=['GET', 'POST'])
+def add_book():
+    """Add a new book with its authors."""
+    publishers = db.execute(text(
+        "SELECT publisher_id, name FROM publishers ORDER BY name"
+    )).mappings().all()
+
+    def show_form(error=None):
+        if error:
+            flash(error, 'error')
+        return render_template('admin/add_book.html', form=request.form,
+                               publishers=publishers, categories=CATEGORIES)
+
+    if request.method == 'GET':
+        return show_form()
+
+    isbn = request.form.get('isbn', '').replace('-', '').strip()
+    title = request.form.get('title', '').strip()
+    category = request.form.get('category', '')
+    publisher_id = request.form.get('publisher_id', type=int)
+    year = request.form.get('publication_year', type=int)
+    price = request.form.get('price', type=float)
+    stock = request.form.get('quantity_in_stock', type=int)
+    threshold = request.form.get('threshold', type=int)
+    # "Peter Norvig, Stuart Russell" becomes two names
+    authors = [a.strip() for a in request.form.get('authors', '').split(',') if a.strip()]
+
+    if not re.fullmatch(r'[0-9]{13}|[0-9]{9}[0-9X]', isbn):
+        return show_form('ISBN must be 10 or 13 digits.')
+    if not title or len(title) > 200:
+        return show_form('Title is required (200 letters at most).')
+    if category not in CATEGORIES:
+        return show_form('Please choose a category.')
+    if publisher_id not in [p['publisher_id'] for p in publishers]:
+        return show_form('Please choose a publisher.')
+    if year is None or not 1000 <= year <= date.today().year:
+        return show_form('Please enter a valid year.')
+    if price is None or price <= 0:
+        return show_form('Price must be more than 0.')
+    if stock is None or stock < 0 or threshold is None or threshold < 0:
+        return show_form('Stock and threshold cannot be negative.')
+    if not authors or any(' ' not in a for a in authors):
+        return show_form('Write each author as First Last, separated by commas.')
+
+    try:
+        # save the book
+        db.execute(text("""
+            INSERT INTO books (isbn, title, publisher_id, publication_year,
+                               price, category, quantity_in_stock, threshold)
+            VALUES (:isbn, :title, :publisher_id, :year,
+                    :price, :category, :stock, :threshold)
+        """), {'isbn': isbn, 'title': title, 'publisher_id': publisher_id,
+               'year': year, 'price': price, 'category': category,
+               'stock': stock, 'threshold': threshold})
+
+        # use each author if they exist, otherwise add them
+        author_ids = set()
+        for name in authors:
+            first, last = name.split(' ', 1)
+            names = {'first': first, 'last': last.strip()}
+            author_id = db.execute(text("""
+                SELECT author_id FROM authors
+                WHERE first_name = :first AND last_name = :last LIMIT 1
+            """), names).scalar()
+            if author_id is None:
+                author_id = db.execute(text("""
+                    INSERT INTO authors (first_name, last_name)
+                    VALUES (:first, :last)
+                """), names).lastrowid
+            author_ids.add(author_id)
+
+        # link the book to its authors
+        for author_id in author_ids:
+            db.execute(text("""
+                INSERT INTO book_authors (book_isbn, author_id)
+                VALUES (:isbn, :author_id)
+            """), {'isbn': isbn, 'author_id': author_id})
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        return show_form('A book with this ISBN already exists.')
+    except SQLAlchemyError:
+        db.rollback()
+        return show_form('The book could not be saved.')
+
+    flash(f'"{title}" was added.', 'success')
+    return redirect(url_for('admin.books'))
 
 
 @admin_bp.route('/orders')
-# @login_required
 def orders():
     """Publisher orders management."""
     # TODO: Implement publisher orders listing
@@ -41,7 +141,6 @@ def orders():
 
 
 @admin_bp.route('/report/sales')
-# @login_required
 def report_sales():
     """Total sales by date range."""
     # TODO: Implement sales report query
@@ -49,7 +148,6 @@ def report_sales():
 
 
 @admin_bp.route('/report/top-customers')
-# @login_required
 def report_top_customers():
     """Top 5 customers by total spending."""
     # TODO: Implement top customers report query
@@ -57,7 +155,6 @@ def report_top_customers():
 
 
 @admin_bp.route('/report/top-books')
-# @login_required
 def report_top_books():
     """Top 3 books by category."""
     # TODO: Implement top books report query
@@ -65,7 +162,6 @@ def report_top_books():
 
 
 @admin_bp.route('/report/book-orders')
-# @login_required
 def report_book_orders():
     """Order frequency for specific book."""
     # TODO: Implement book orders report query
@@ -73,7 +169,6 @@ def report_book_orders():
 
 
 @admin_bp.route('/report/pending-orders')
-# @login_required
 def report_pending_orders():
     """Unconfirmed publisher orders."""
     # TODO: Implement pending orders report query

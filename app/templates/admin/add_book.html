@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Add Book — Bookstore{% endblock %}
+{% block content %}
+<h1>Add New Book</h1>
+<form method="POST" class="checkout-form">
+    <div class="form-group">
+        <label for="isbn">ISBN</label>
+        <input type="text" id="isbn" name="isbn" value="{{ form.isbn }}" required>
+    </div>
+    <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" value="{{ form.title }}" maxlength="200" required>
+    </div>
+    <div class="form-group">
+        <label for="authors">Authors (First Last, separated by commas)</label>
+        <input type="text" id="authors" name="authors" value="{{ form.authors }}"
+               placeholder="Peter Norvig, Stuart Russell" required>
+    </div>
+    <div class="form-group">
+        <label for="publisher_id">Publisher</label>
+        <select id="publisher_id" name="publisher_id" required>
+            {% for p in publishers %}
+            <option value="{{ p.publisher_id }}" {{ 'selected' if form.publisher_id == p.publisher_id|string }}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+            {% for c in categories %}
+            <option {{ 'selected' if form.category == c }}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="publication_year">Year</label>
+        <input type="number" id="publication_year" name="publication_year" value="{{ form.publication_year }}" required>
+    </div>
+    <div class="form-group">
+        <label for="price">Price</label>
+        <input type="number" id="price" name="price" value="{{ form.price }}" step="0.01" min="0.01" required>
+    </div>
+    <div class="form-group">
+        <label for="quantity_in_stock">Stock</label>
+        <input type="number" id="quantity_in_stock" name="quantity_in_stock" value="{{ form.quantity_in_stock }}" min="0" required>
+    </div>
+    <div class="form-group">
+        <label for="threshold">Threshold (minimum stock)</label>
+        <input type="number" id="threshold" name="threshold" value="{{ form.threshold }}" min="0" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Book</button>
+</form>
+{% endblock %}

@@ -123,7 +123,7 @@ def checkout():
     if request.method == 'GET':
         return render_template('customer/checkout.html')
 
-    # Check the card
+    # check the card
     card = request.form.get('card_number', '').replace(' ', '').replace('-', '')
     expiry = request.form.get('expiry', '').strip()
 
@@ -137,7 +137,7 @@ def checkout():
 
     user_id = current_user.id
     try:
-        # Read the cart and lock these books until we finish
+        # read the cart and lock these books until we finish
         items = db.execute(text("""
             SELECT b.isbn, b.title, b.price, b.quantity_in_stock, c.quantity
             FROM cart_items c
@@ -152,14 +152,14 @@ def checkout():
             flash('Your cart is empty.', 'error')
             return redirect(url_for('customer.cart'))
 
-        # Make sure there is enough stock
+        # make sure there is enough stock
         for item in items:
             if item['quantity'] > item['quantity_in_stock']:
                 db.rollback()
                 flash(f"Not enough copies of {item['title']} in stock.", 'error')
                 return redirect(url_for('customer.cart'))
 
-        # Save the order
+        # save the order
         total = sum(item['price'] * item['quantity'] for item in items)
         result = db.execute(text("""
             INSERT INTO customer_orders (user_id, total_price)
@@ -168,20 +168,20 @@ def checkout():
         order_id = result.lastrowid
 
         for item in items:
-            # Save each book in the order
+            # save each book in the order
             db.execute(text("""
                 INSERT INTO order_items (order_id, isbn, quantity, unit_price)
                 VALUES (:order_id, :isbn, :quantity, :unit_price)
             """), {'order_id': order_id, 'isbn': item['isbn'],
                    'quantity': item['quantity'], 'unit_price': item['price']})
 
-            # Reduce the stock
+            # reduce the stock
             db.execute(text("""
                 UPDATE books SET quantity_in_stock = quantity_in_stock - :quantity
                 WHERE isbn = :isbn
             """), {'quantity': item['quantity'], 'isbn': item['isbn']})
 
-        # Empty the cart, then save everything together
+        # empty the cart, then save everything together
         db.execute(text("DELETE FROM cart_items WHERE user_id = :user_id"),
                    {'user_id': user_id})
         db.commit()
@@ -207,7 +207,7 @@ def orders():
         ORDER BY o.id DESC
     """), {'user_id': current_user.id}).mappings().all()
 
-    # One row per book, so group the rows by order
+    # one row per book, so group the rows by order
     my_orders = {}
     for row in rows:
         if row['id'] not in my_orders:
