@@ -1,19 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Top Customers Report — Midad{% endblock %}
+{% block title %}Top Customers — Midad{% endblock %}
 {% block content %}
 <h1>Top Customers</h1>
-<p class="report-description">Top 5 customers by total spending.</p>
+<p class="report-description">The 5 customers who spent the most in the last 3 months.</p>
 <table class="data-table">
     <thead>
-        <tr>
-            <th>Rank</th>
-            <th>Customer</th>
-            <th>Email</th>
-            <th>Total Spent</th>
-        </tr>
+        <tr><th>Rank</th><th>Customer</th><th>Username</th><th>Email</th><th>Orders</th><th>Total spent</th></tr>
     </thead>
     <tbody>
-        <tr><td colspan="4" class="empty-state">No data to display. Implementation pending.</td></tr>
+        {% for customer in customers %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ customer.first_name }} {{ customer.last_name }}</td>
+            <td>{{ customer.username }}</td>
+            <td>{{ customer.email }}</td>
+            <td>{{ customer.orders }}</td>
+            <td>${{ "{:,.2f}".format(customer.total) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No orders in the last 3 months.</td></tr>
+        {% endfor %}
     </tbody>
 </table>
 {% endblock %}

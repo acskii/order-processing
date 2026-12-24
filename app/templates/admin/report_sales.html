@@ -5,19 +5,50 @@
 <form method="GET" class="report-form">
     <div class="form-row">
         <div class="form-group">
-            <label for="start_date">Start Date</label>
-            <input type="date" id="start_date" name="start_date">
+            <label for="start_date">Start date</label>
+            <input type="date" id="start_date" name="start_date" value="{{ start or '' }}" required>
         </div>
         <div class="form-group">
-            <label for="end_date">End Date</label>
-            <input type="date" id="end_date" name="end_date">
+            <label for="end_date">End date</label>
+            <input type="date" id="end_date" name="end_date" value="{{ end or '' }}" required>
         </div>
         <div class="form-group">
-            <button type="submit" class="btn btn-primary">Generate Report</button>
+            <button type="submit" class="btn btn-primary">Show sales</button>
         </div>
     </div>
 </form>
-<div class="report-results">
-    <p class="empty-state">Enter date range and click Generate Report.</p>
+
+{% if summary %}
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <h3>Books sold</h3>
+        <p class="stat-value">{{ summary.books_sold }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total price</h3>
+        <p class="stat-value">${{ "{:,.2f}".format(summary.total) }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Orders</h3>
+        <p class="stat-value">{{ summary.orders }}</p>
+    </div>
 </div>
+<table class="data-table">
+    <thead>
+        <tr><th>ISBN</th><th>Book</th><th>Copies sold</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+        {% for book in books %}
+        <tr>
+            <td>{{ book.isbn }}</td>
+            <td>{{ book.title }}</td>
+            <td>{{ book.books_sold }}</td>
+            <td>${{ "{:,.2f}".format(book.total) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-state">Nothing was sold between these dates.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
 {% endblock %}

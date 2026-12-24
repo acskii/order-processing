@@ -9,6 +9,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app import db
+from app.utils.reports import (
+    get_dashboard_stats, get_sales_by_date_range,
+    get_top_books_by_category, get_top_customers,
+)
 
 CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
 
@@ -26,9 +30,8 @@ def require_admin():
 
 @admin_bp.route('/')
 def dashboard():
-    """Admin overview dashboard."""
-    # TODO: Implement dashboard with summary stats
-    return render_template('admin/dashboard.html')
+    """Show the main numbers and links to every admin page."""
+    return render_template('admin/dashboard.html', stats=get_dashboard_stats())
 
 
 @admin_bp.route('/books')
@@ -204,23 +207,40 @@ def orders():
 
 @admin_bp.route('/report/sales')
 def report_sales():
-    """Total sales by date range."""
-    # TODO: Implement sales report query
-    return render_template('admin/report_sales.html')
+    """Books sold and total price between two dates."""
+    start = request.args.get('start_date', type=date.fromisoformat)
+    end = request.args.get('end_date', type=date.fromisoformat)
+    summary, books = None, []
+
+    # the form was sent if the address has a start_date
+    if 'start_date' in request.args:
+        if start is None or end is None:
+            flash('Please choose both dates.', 'error')
+        elif start > end:
+            flash('The start date must be before the end date.', 'error')
+        else:
+            summary, books = get_sales_by_date_range(start, end)
+
+    return render_template('admin/report_sales.html', start=start, end=end,
+                           summary=summary, books=books)
 
 
 @admin_bp.route('/report/top-customers')
 def report_top_customers():
-    """Top 5 customers by total spending."""
-    # TODO: Implement top customers report query
-    return render_template('admin/report_top_customers.html')
+    """Top 5 customers in the last 3 months."""
+    return render_template('admin/report_top_customers.html',
+                           customers=get_top_customers())
 
 
 @admin_bp.route('/report/top-books')
 def report_top_books():
-    """Top 3 books by category."""
-    # TODO: Implement top books report query
-    return render_template('admin/report_top_books.html')
+    """Top 3 selling books in one category."""
+    category = request.args.get('category', '')
+    if category not in CATEGORIES:
+        category = CATEGORIES[0]
+    return render_template('admin/report_top_books.html', category=category,
+                           categories=CATEGORIES,
+                           books=get_top_books_by_category(category))
 
 
 @admin_bp.route('/report/book-orders')
