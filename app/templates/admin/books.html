@@ -21,6 +21,7 @@
             <th>Price</th>
             <th>Stock</th>
             <th>Threshold</th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -33,9 +34,10 @@
             <td>${{ "%.2f"|format(book.price) }}</td>
             <td>{{ book.quantity_in_stock }}</td>
             <td>{{ book.threshold }}</td>
+            <td><a href="{{ url_for('admin.edit_book', isbn=book.isbn) }}" class="btn btn-secondary">Edit</a></td>
         </tr>
         {% else %}
-        <tr><td colspan="7" class="empty-state">No books yet.</td></tr>
+        <tr><td colspan="8" class="empty-state">No books yet.</td></tr>
         {% endfor %}
     </tbody>
 </table>

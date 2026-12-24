@@ -133,6 +133,68 @@ def add_book():
     return redirect(url_for('admin.books'))
 
 
+@admin_bp.route('/books/<isbn>/edit', methods=['GET', 'POST'])
+def edit_book(isbn):
+    """Change the details or stock of a book."""
+    book = db.execute(
+        text("SELECT * FROM books WHERE isbn = :isbn"), {'isbn': isbn}
+    ).mappings().first()
+    if book is None:
+        abort(404)
+
+    publishers = db.execute(text(
+        "SELECT publisher_id, name FROM publishers ORDER BY name"
+    )).mappings().all()
+
+    def show_form(form, error=None):
+        if error:
+            flash(error, 'error')
+        return render_template('admin/edit_book.html', isbn=isbn, form=form,
+                               publishers=publishers, categories=CATEGORIES)
+
+    if request.method == 'GET':
+        return show_form(dict(book))
+
+    title = request.form.get('title', '').strip()
+    category = request.form.get('category', '')
+    publisher_id = request.form.get('publisher_id', type=int)
+    year = request.form.get('publication_year', type=int)
+    price = request.form.get('price', type=float)
+    stock = request.form.get('quantity_in_stock', type=int)
+    threshold = request.form.get('threshold', type=int)
+
+    if not title or len(title) > 200:
+        return show_form(request.form, 'Title is required (200 letters at most).')
+    if category not in CATEGORIES:
+        return show_form(request.form, 'Please choose a category.')
+    if publisher_id not in [p['publisher_id'] for p in publishers]:
+        return show_form(request.form, 'Please choose a publisher.')
+    if year is None or not 1000 <= year <= date.today().year:
+        return show_form(request.form, 'Please enter a valid year.')
+    if price is None or price <= 0:
+        return show_form(request.form, 'Price must be more than 0.')
+    if stock is None or stock < 0 or threshold is None or threshold < 0:
+        return show_form(request.form, 'Stock and threshold cannot be negative.')
+
+    try:
+        db.execute(text("""
+            UPDATE books
+            SET title = :title, publisher_id = :publisher_id,
+                publication_year = :year, price = :price, category = :category,
+                quantity_in_stock = :stock, threshold = :threshold
+            WHERE isbn = :isbn
+        """), {'title': title, 'publisher_id': publisher_id, 'year': year,
+               'price': price, 'category': category, 'stock': stock,
+               'threshold': threshold, 'isbn': isbn})
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        return show_form(request.form, 'The book could not be saved.')
+
+    flash(f'"{title}" was updated.', 'success')
+    return redirect(url_for('admin.books'))
+
+
 @admin_bp.route('/orders')
 def orders():
     """Publisher orders management."""
