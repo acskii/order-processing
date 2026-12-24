@@ -5,7 +5,7 @@ Profile is handled by auth_bp /profile (unified for Admin and Customer).
 from sqlalchemy import text
 
 from app import db
-from flask import Blueprint, abort, render_template, redirect, url_for, request
+from flask import flash, Blueprint, abort, render_template, redirect, url_for, request
 from flask_login import current_user
 
 customer_bp = Blueprint('customer', __name__)
@@ -32,6 +32,42 @@ def cart():
 
     total = sum(item['subtotal'] for item in items)
     return render_template('customer/cart.html', items=items, total=total)
+
+@customer_bp.route('/cart/add', methods=['POST'])
+def add_to_cart():
+    """Add a book to the cart, or increase its quantity."""
+    isbn = request.form.get('isbn', '')
+    quantity = request.form.get('quantity', type=int)
+
+    if quantity is None or quantity < 1:
+        flash('Please enter a valid quantity.', 'error')
+        return redirect(url_for('shared.search'))
+
+    stock = db.execute(
+        text("SELECT quantity_in_stock FROM books WHERE isbn = :isbn"),
+        {'isbn': isbn},
+    ).scalar()
+    if stock is None:
+        abort(404)
+
+    in_cart = db.execute(
+        text("SELECT quantity FROM cart_items WHERE user_id = :user_id AND isbn = :isbn"),
+        {'user_id': current_user.id, 'isbn': isbn},
+    ).scalar() or 0
+
+    if in_cart + quantity > stock:
+        flash(f'Only {stock} in stock, and you have {in_cart} in your cart.', 'error')
+        return redirect(url_for('shared.book_detail', isbn=isbn))
+
+    db.execute(text("""
+        INSERT INTO cart_items (user_id, isbn, quantity)
+        VALUES (:user_id, :isbn, :quantity)
+        ON DUPLICATE KEY UPDATE quantity = quantity + :quantity
+    """), {'user_id': current_user.id, 'isbn': isbn, 'quantity': quantity})
+    db.commit()
+
+    flash('Added to your cart.', 'success')
+    return redirect(url_for('customer.cart'))
 
 
 @customer_bp.route('/checkout', methods=['GET', 'POST'])

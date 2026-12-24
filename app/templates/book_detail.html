@@ -61,6 +61,17 @@
             {% endif %}
         </span>
     </div>
+
+    {% if current_user.is_authenticated and current_user.is_customer() and not book.is_out_of_stock() %}
+    <form method="POST" action="{{ url_for('customer.add_to_cart') }}"
+          style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+        <input type="hidden" name="isbn" value="{{ book.isbn }}">
+        <input type="number" name="quantity" value="1" min="1"
+               max="{{ book.quantity_in_stock }}" required
+               style="width:80px; padding:0.5rem;">
+        <button type="submit" class="btn btn-primary">Add to Cart</button>
+    </form>
+    {% endif %}
 </div>
 {% else %}
 <div class="empty-state" style="min-height:60vh;">
