@@ -2,7 +2,7 @@
 
 <img src="docs/images/midad-logo.png" alt="Midad logo" width="420">
 
-# Midad | مِدادٌ
+# Midad | مِدَادٌ
 
 **An online bookstore and order processing system**
 
@@ -40,6 +40,7 @@
 
 - [About](#about)
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
 - [Prerequisites](#prerequisites)
 - [Getting started](#getting-started)
@@ -49,6 +50,7 @@
 - [Project structure](#project-structure)
 - [Settings](#settings)
 - [Common problems](#common-problems)
+- [Credits](#credits)
 
 ## About
 
@@ -74,6 +76,22 @@ check out. **Admins** manage the books and stock, order from publishers and read
 **In progress**
 - Publisher orders: created when stock drops below the threshold, and added to the stock when confirmed
 - Reports: times a book was ordered, pending publisher orders
+
+## Screenshots
+
+| Books and search | One book |
+|---|---|
+| ![Books page](docs/images/books.png) | ![Book page](docs/images/book.png) |
+
+| Cart | Checkout |
+|---|---|
+| ![Cart page](docs/images/cart.png) | ![Checkout page](docs/images/checkout.png) |
+
+| Admin dashboard | Sales report |
+|---|---|
+| ![Admin dashboard](docs/images/dashboard.png) | ![Sales report](docs/images/sales-report.png) |
+
+*The screenshots use sample data.*
 
 ## Tech stack
 
@@ -248,6 +266,13 @@ The defaults work without any setup. To change them, set these environment varia
 | `Table ... doesn't exist` | Rebuild the database with the two commands above |
 | `ModuleNotFoundError` | Run `source venv/bin/activate`, then install the packages again |
 | The page looks old after an update | Press `Ctrl+Shift+R` |
+
+## Credits
+
+- **Logo:** drawn for this project. The name is set in [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab).
+- **Fonts:** Archivo Black, Cardo and DM Sans, saved in `app/static/fonts` so the site works offline.
+
+All fonts are free to use under the SIL Open Font License.
 
 ## Working on the project
 
