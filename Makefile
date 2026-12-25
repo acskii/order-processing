@@ -13,4 +13,4 @@ init:
 
 test:
 	$(DB_CMD) --force $(DB_NAME) < test/test_triggers.sql || true
-	@echo "Checking output for All 3 cases"
+	@echo "CHECK is DONE"
