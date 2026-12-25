@@ -167,29 +167,27 @@ docker exec -it bookstore-db mysql -ubookstore -pbookstore bookstore
 | Times a book was ordered | `/admin/report/book-orders` | Admins |
 | Pending publisher orders | `/admin/report/pending-orders` | Admins |
 
-## Project structure
+## Project Structure
 
 ```text
 order-processing/
-├── main.py                 # starts the site
-├── config.py               # settings
-├── requirements.txt        # Python packages
-├── docker-compose.yml      # MySQL container
+├── main.py                      # Main application entry point (routes and UI logic)
+├── requirements.txt             # Python dependencies
+├── docker-compose.yml           # MySQL 8.0 container (service name: mysql)
+├── Makefile                     # Database init and trigger test commands
+├── README.md                    # Project documentation
+│
 ├── db/
-│   ├── schema.sql          # tables
-│   ├── triggers.sql        # triggers
-│   └── seed_data.sql       # sample data
-├── docs/
-│   ├── erd/                # ER diagram
-│   └── images/             # README pictures
-└── app/
-    ├── models.py           # one class for each table
-    ├── db_connector.py     # database connection
-    ├── routes/             # auth, shared, customer and admin pages
-    ├── utils/              # card checks and report queries
-    ├── templates/          # HTML pages
-    └── static/             # CSS, JavaScript, fonts and logo
-```
+│   ├── schema.sql               # Database tables and constraints
+│   ├── triggers.sql             # LOW_STOCK and PREVENT_NEGATIVE_STOCK triggers
+│   └── seed_data.sql            # Sample data for books, publishers, admin, etc.
+│
+├── test/
+│   └── test_triggers.sql        # Transactional trigger tests (CASE 1, 2, 3)
+│
+└── docs/
+    └── images/                  # Screenshots used in README
+        └── midad-logo.png
 
 ## Settings
 
