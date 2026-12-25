@@ -17,4 +17,18 @@ BEGIN
 END//
 DELIMITER ;
 
+DELIMITER //
+
+CREATE TRIGGER PREVENT_NEGATIVE_STOCK
+BEFORE UPDATE ON books
+FOR EACH ROW
+BEGIN
+    IF NEW.quantity_in_stock < 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'quantity_in_stock cannot be negative';
+    END IF;
+END//
+
+DELIMITER ;
+
 -- This file should contain all database-level triggers.
