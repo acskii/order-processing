@@ -20,11 +20,11 @@
 
 ## Team
 
-| Name | ID | Responsibilities
+| Name | ID | Responsibilities |
 |---|---|---|
 | Andrew Sameh | 9489 | Core Structure & Authentication & Search |
-| Galal Tamman | 9453 | - |
-| Mazen Elkashlan | 9445 | Cart & Checkout & UI Re-design |
+| Galal Tamman | 9453 | Publisher Orders & Low Stock Trigger |
+| Mazen Elkashlan | 9445 | Cart & Checkout & Admin Panel & Reports & UI Re-design |
 | Mohamed Hassan | 9646 | - |
 
 ## Table of Contents
@@ -58,8 +58,11 @@ check out. **Admins** manage the books and stock, order from publishers and read
 ### Admins
 
 - Add books with one or more authors, and edit their details and stock
-- See the number of books and customers, and the total sales
-- Reports: sales between two dates, top 5 customers in the last 3 months, top 3 books in a category
+- See the number of books, customers and pending orders, and the total sales
+- Order from publishers: an order is created when a book's stock drops below its threshold, and the
+  copies are added to the stock when the order is confirmed
+- Reports: sales between two dates, top 5 customers in the last 3 months, top 3 books in a category,
+  times a book was ordered, and pending publisher orders
 
 ## Tech stack
 
@@ -68,7 +71,7 @@ check out. **Admins** manage the books and stock, order from publishers and read
 | Language | Python 3.10+ |
 | Web framework | Flask 3.1 |
 | Database | MySQL 8.0, running in Docker |
-| Database access | SQLAlchemy 2.1 and PyMySQL, with hand-written SQL for the cart, checkout and reports |
+| Database access | SQLAlchemy 2.1 ORM and PyMySQL |
 | Login | Flask-Login, with passwords stored as PBKDF2 hashes |
 | Pages | Jinja2 templates, plain CSS and JavaScript |
 
@@ -180,7 +183,7 @@ order-processing/
 │   ├── erd/                # ER diagram
 │   └── images/             # README pictures
 └── app/
-    ├── models.py           # user and book classes
+    ├── models.py           # one class for each table
     ├── db_connector.py     # database connection
     ├── routes/             # auth, shared, customer and admin pages
     ├── utils/              # card checks and report queries
