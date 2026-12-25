@@ -35,23 +35,8 @@ def signup():
         phone = request.form.get('phone', '').strip()
         shipping_address = request.form.get('shipping_address', '').strip()
 
-        if not all([username, password, password_confirm,
-                    first_name, last_name, email, phone, shipping_address]):
+        if not all([username, password, password_confirm, first_name, last_name, email, phone, shipping_address]):
             flash('All fields are required.', 'error')
-            return render_template('auth/signup.html', form=request.form)
-
-        # Same limits as the columns in schema.sql
-        if (len(username) > 50 or len(first_name) > 50 or len(last_name) > 50
-                or len(email) > 120 or len(shipping_address) > 255):
-            flash('One of the fields is too long.', 'error')
-            return render_template('auth/signup.html', form=request.form)
-
-        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
-            flash('Please enter a valid email address.', 'error')
-            return render_template('auth/signup.html', form=request.form)
-
-        if not re.fullmatch(r'\+?[0-9]{8,15}', phone):
-            flash('Please enter a valid phone number.', 'error')
             return render_template('auth/signup.html', form=request.form)
 
         if len(password) < 6:
