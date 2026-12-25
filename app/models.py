@@ -189,3 +189,27 @@ class OrderItem(Base):
 
     order = relationship('CustomerOrder', back_populates='items')
     book = relationship('Book', back_populates='order_items')
+
+
+class PublisherOrder(Base):
+    """A restock order sent to a publisher when stock runs low."""
+
+    __tablename__ = 'publisher_orders'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    isbn = Column(
+        String(13),
+        ForeignKey('books.isbn', ondelete='RESTRICT', onupdate='CASCADE'),
+        nullable=False,
+    )
+    quantity = Column(Integer, nullable=False)
+    order_date = Column(DateTime, server_default=func.now(), nullable=False)
+    status = Column(String(20), nullable=False, default='pending')
+
+    book = relationship('Book', back_populates='publisher_orders')
+
+    def __repr__(self):
+        return f'<PublisherOrder #{self.id} {self.isbn} ({self.status})>'
+
+    def is_pending(self):
+        return self.status == 'pending'

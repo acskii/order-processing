@@ -5,7 +5,7 @@ from datetime import date
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app import db
@@ -13,7 +13,7 @@ from app.utils.reports import (
     get_dashboard_stats, get_sales_by_date_range,
     get_top_books_by_category, get_top_customers,
 )
-from app.models import Book, Publisher, Author, BookAuthor
+from app.models import Book, Publisher, Author, BookAuthor, PublisherOrder
 
 CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
 
@@ -213,9 +213,56 @@ def edit_book(isbn):
 
 @admin_bp.route('/orders')
 def orders():
-    """Publisher orders management."""
-    # TODO: Implement publisher orders listing
-    return render_template('admin/orders.html')
+    """Publisher orders management — pending first, then confirmed."""
+    results = db.execute(
+        select(PublisherOrder, Book.title)
+        .join(Book, PublisherOrder.isbn == Book.isbn)
+        .order_by(
+            case((PublisherOrder.status == 'pending', 0), else_=1),
+            PublisherOrder.order_date.desc(),
+        )
+    ).all()
+    orders_list = [
+        {
+            'id': o.id,
+            'isbn': o.isbn,
+            'title': title,
+            'quantity': o.quantity,
+            'order_date': o.order_date,
+            'status': o.status,
+        }
+        for o, title in results
+    ]
+    return render_template('admin/orders.html', orders=orders_list)
+
+@admin_bp.route('/orders/<int:order_id>/confirm', methods=['POST'])
+def confirm_order(order_id):
+    """Mark a pending order as confirmed and add its quantity to the book's stock."""
+    order = db.scalars(
+        select(PublisherOrder).where(PublisherOrder.id == order_id)
+    ).first()
+    if order is None:
+        abort(404)
+    if order.status != 'pending':
+        flash('This order is already confirmed.', 'error')
+        return redirect(url_for('admin.orders'))
+
+    book = db.scalars(select(Book).where(Book.isbn == order.isbn)).first()
+    if book is None:
+        abort(404)
+
+    try:
+        book.quantity_in_stock += order.quantity
+        order.status = 'confirmed'
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        flash('The order could not be confirmed.', 'error')
+        return redirect(url_for('admin.orders'))
+
+    flash(f'Order #{order.id} confirmed — {order.quantity} copies added to stock.', 'success')
+    return redirect(url_for('admin.orders'))
+
 
 
 @admin_bp.route('/report/sales')

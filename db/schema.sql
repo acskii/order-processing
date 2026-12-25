@@ -89,3 +89,15 @@ CREATE TABLE IF NOT EXISTS order_items (
     FOREIGN KEY     (order_id)      REFERENCES customer_orders(id),
     FOREIGN KEY     (isbn)          REFERENCES books(isbn)       
 );
+
+-- publisher_orders
+CREATE TABLE IF NOT EXISTS publisher_orders (
+    id              INT              AUTO_INCREMENT PRIMARY KEY,
+    isbn            VARCHAR(13)     NOT NULL,
+    quantity        INT             NOT NULL CHECK (quantity > 0),
+    order_date      DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `status`        VARCHAR(20)      NOT NULL DEFAULT 'pending' CHECK (`status` IN ('pending', 'confirmed')),
+    CONSTRAINT fk_book_isbn
+        FOREIGN KEY (isbn) REFERENCES books(isbn)
+        ON UPDATE CASCADE ON DELETE RESTRICT       
+);
