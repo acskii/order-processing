@@ -24,8 +24,8 @@
 |---|---|---|
 | Andrew Sameh | 9489 | Core Structure & Authentication & Search |
 | Galal Tamman | 9453 | Publisher Orders & Low Stock Trigger |
-| Mazen Elkashlan | 9445 | Cart & Checkout & Admin Panel & Reports & UI Re-design |
-| Mohamed Hassan | 9646 | - |
+| Mazen Elkashlan | 9445 | Cart & Checkout & Admin Panel & UI Re-design |
+| Mohamed Hassan | 9646 | Makefile, TestCases, PreventNeg Triggers & Final Report |
 
 ## Table of Contents
 
