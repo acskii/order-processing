@@ -4,16 +4,7 @@
 
 # Midad | مِدَادٌ
 
-**An online bookstore and order processing system**
-
-![Python](https://img.shields.io/badge/Python-3.10+-2b1a66)
-![Flask](https://img.shields.io/badge/Flask-3.1-2b1a66)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-2b1a66)
-![Docker](https://img.shields.io/badge/Docker-Compose-2b1a66)
-
 </div>
-
----
 
 ## Course
 
@@ -29,27 +20,24 @@
 
 ## Team
 
-| Name | ID |
-|---|---|
-| Andrew Sameh | 9489 |
-| Galal Tamman | 9453 |
-| Mazen Elkashlan | 9445 |
-| Mohamed Hassan | 9646 |
+| Name | ID | Responsibilities
+|---|---|---|
+| Andrew Sameh | 9489 | Core Structure & Authentication & Search |
+| Galal Tamman | 9453 | - |
+| Mazen Elkashlan | 9445 | Cart & Checkout & UI Re-design |
+| Mohamed Hassan | 9646 | - |
 
-## Contents
+## Table of Contents
 
 - [About](#about)
 - [Features](#features)
-- [Screenshots](#screenshots)
-- [Tech stack](#tech-stack)
-- [Prerequisites](#prerequisites)
 - [Getting started](#getting-started)
-- [Test accounts](#test-accounts)
+- [Tech stack](#tech-stack)
+- [Test Credentials](#test-credentials)
 - [Database](#database)
 - [Pages](#pages)
 - [Project structure](#project-structure)
 - [Settings](#settings)
-- [Common problems](#common-problems)
 - [Credits](#credits)
 
 ## About
@@ -57,41 +45,21 @@
 Midad is a bookstore with two kinds of users. **Customers** search for books, fill a cart and
 check out. **Admins** manage the books and stock, order from publishers and read sales reports.
 
-![Home page](docs/images/home.png)
-
 ## Features
 
-**Customers**
+### Customers
+
 - Sign up, log in, and edit their details and password
 - Search by title, ISBN, author, publisher or category
 - Add, update and remove books in the cart, limited by the stock
 - Check out with a checked card number and expiry date
 - See past orders with the price paid at the time
 
-**Admins**
+### Admins
+
 - Add books with one or more authors, and edit their details and stock
 - See the number of books and customers, and the total sales
 - Reports: sales between two dates, top 5 customers in the last 3 months, top 3 books in a category
-
-**In progress**
-- Publisher orders: created when stock drops below the threshold, and added to the stock when confirmed
-- Reports: times a book was ordered, pending publisher orders
-
-## Screenshots
-
-| Books and search | One book |
-|---|---|
-| ![Books page](docs/images/books.png) | ![Book page](docs/images/book.png) |
-
-| Cart | Checkout |
-|---|---|
-| ![Cart page](docs/images/cart.png) | ![Checkout page](docs/images/checkout.png) |
-
-| Admin dashboard | Sales report |
-|---|---|
-| ![Admin dashboard](docs/images/dashboard.png) | ![Sales report](docs/images/sales-report.png) |
-
-*The screenshots use sample data.*
 
 ## Tech stack
 
@@ -104,23 +72,14 @@ check out. **Admins** manage the books and stock, order from publishers and read
 | Login | Flask-Login, with passwords stored as PBKDF2 hashes |
 | Pages | Jinja2 templates, plain CSS and JavaScript |
 
-## Prerequisites
-
-| Tool | Version | Check it with |
-|---|---|---|
-| Python | 3.10 or newer | `python3 --version` |
-| pip and venv | Come with Python | `pip --version` |
-| Docker | Any recent version | `docker --version` |
-| Docker Compose | v2 | `docker compose version` |
-| Git | Any recent version | `git --version` |
-
-On Ubuntu, install the Python tools and Git with:
-
-```bash
-sudo apt install -y python3 python3-venv python3-pip git
-```
-
 ## Getting started
+
+### Prerequisites
+
+- Python 3.10+
+- Pip
+- Docker
+- Docker Compose
 
 **1. Get the project**
 
@@ -153,12 +112,11 @@ python main.py
 
 Open <http://localhost:5000>.
 
-## Test accounts
+## Test Credentials
 
 | Role | Username | Password |
 |---|---|---|
 | Admin | `admin` | `admin123` |
-| Customer | Create one from **Sign up** | |
 
 To place an order, use this fake card. No money is charged, and card details are never saved.
 
@@ -167,24 +125,6 @@ To place an order, use this fake card. No money is charged, and card details are
 | `4242 4242 4242 4242` | `12/30` | `123` |
 
 ## Database
-
-| Table | What it holds |
-|---|---|
-| `users` | Customers and admins |
-| `publishers` | Publisher names, addresses and phone numbers |
-| `authors` | Author names |
-| `books` | Book details, price, stock and threshold |
-| `book_authors` | Which authors wrote which book |
-| `cart_items` | Books in each customer's cart |
-| `customer_orders` | One row for each completed order |
-| `order_items` | The books in each order, with the price paid |
-
-- **Checkout is one transaction.** The order is saved, the stock goes down and the cart is emptied
-  together, or nothing changes. The books are locked with `SELECT ... FOR UPDATE`, so two customers
-  can't buy the same last copy.
-- **Old orders keep their price.** `order_items.unit_price` stores what the customer paid, so
-  changing a book's price doesn't change past orders.
-- **Rules live in the database too.** Primary keys, foreign keys and `CHECK` constraints reject bad data.
 
 The ER diagram is in [`docs/erd`](docs/erd).
 
@@ -255,17 +195,6 @@ The defaults work without any setup. To change them, set these environment varia
 | Variable | Default |
 |---|---|
 | `DATABASE_URL` | `mysql+pymysql://bookstore:bookstore@localhost:3306/bookstore` |
-| `SECRET_KEY` | A development key. Change it before putting the site online |
-
-## Common problems
-
-| Problem | Fix |
-|---|---|
-| `Can't connect to MySQL server` | Run `docker compose up -d` and wait 30 seconds |
-| Port `3306` is already in use | Stop the MySQL that is already running on your computer |
-| `Table ... doesn't exist` | Rebuild the database with the two commands above |
-| `ModuleNotFoundError` | Run `source venv/bin/activate`, then install the packages again |
-| The page looks old after an update | Press `Ctrl+Shift+R` |
 
 ## Credits
 
@@ -280,8 +209,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Work on your own branch, and open
 
 ---
 
-<div align="center">
-
 Made for the Database Systems course at Alexandria University, for academic use only.
-
-</div>
