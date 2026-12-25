@@ -60,12 +60,11 @@ erDiagram
     }
 
     PUBLISHER_ORDERS {
-        INT order_id PK
+        INT id PK
         VARCHAR isbn FK
-        INT order_quantity
+        INT quantity
         DATETIME order_date
         VARCHAR status
-        DATETIME confirmed_date
     }
 
     CUSTOMER_ORDERS {
