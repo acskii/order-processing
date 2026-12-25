@@ -4,8 +4,8 @@ CREATE TRIGGER LOW_STOCK
 AFTER UPDATE ON books
 FOR EACH ROW
 BEGIN
-    IF OLD.quantity_in_stock < OLD.threshold
-       AND NEW.quantity_in_stock >= NEW.threshold
+    IF OLD.quantity_in_stock > OLD.threshold
+       AND NEW.quantity_in_stock <= NEW.threshold
        AND (
            NOT (OLD.quantity_in_stock <=> NEW.quantity_in_stock) OR NOT (OLD.threshold <=> NEW.threshold)
        ) -- to skip updates on other columns
