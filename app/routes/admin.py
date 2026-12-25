@@ -10,8 +10,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app import db
 from app.utils.reports import (
-    get_dashboard_stats, get_sales_by_date_range,
-    get_top_books_by_category, get_top_customers,
+    get_book_orders, get_dashboard_stats, get_pending_orders,
+    get_sales_by_date_range, get_top_books_by_category, get_top_customers,
 )
 from app.models import Book, Publisher, Author, BookAuthor, PublisherOrder
 
@@ -118,7 +118,7 @@ def add_book():
         db.flush()
 
         # use each author if they exist, otherwise add them
-        for name in authors:
+        for name in dict.fromkeys(authors):
             first, last = name.split(' ', 1)
             last = last.strip()
             author = db.scalars(
@@ -235,11 +235,14 @@ def orders():
     ]
     return render_template('admin/orders.html', orders=orders_list)
 
+
 @admin_bp.route('/orders/<int:order_id>/confirm', methods=['POST'])
 def confirm_order(order_id):
     """Mark a pending order as confirmed and add its quantity to the book's stock."""
     order = db.scalars(
-        select(PublisherOrder).where(PublisherOrder.id == order_id)
+        select(PublisherOrder)
+        .where(PublisherOrder.id == order_id)
+        .with_for_update()
     ).first()
     if order is None:
         abort(404)
@@ -247,7 +250,9 @@ def confirm_order(order_id):
         flash('This order is already confirmed.', 'error')
         return redirect(url_for('admin.orders'))
 
-    book = db.scalars(select(Book).where(Book.isbn == order.isbn)).first()
+    book = db.scalars(
+        select(Book).where(Book.isbn == order.isbn).with_for_update()
+    ).first()
     if book is None:
         abort(404)
 
@@ -262,7 +267,6 @@ def confirm_order(order_id):
 
     flash(f'Order #{order.id} confirmed — {order.quantity} copies added to stock.', 'success')
     return redirect(url_for('admin.orders'))
-
 
 
 @admin_bp.route('/report/sales')
@@ -305,13 +309,18 @@ def report_top_books():
 
 @admin_bp.route('/report/book-orders')
 def report_book_orders():
-    """Order frequency for specific book."""
-    # TODO: Implement book orders report query
-    return render_template('admin/report_book_orders.html')
+    """How many times one book was ordered from its publisher."""
+    books = db.scalars(select(Book).order_by(Book.title)).all()
+    isbn = request.args.get('isbn', '')
+    book = next((b for b in books if b.isbn == isbn), None)
+    if isbn and book is None:
+        flash('Please choose a book from the list.', 'error')
+    return render_template('admin/report_book_orders.html', books=books, book=book,
+                           orders=get_book_orders(book.isbn) if book else [])
 
 
 @admin_bp.route('/report/pending-orders')
 def report_pending_orders():
     """Unconfirmed publisher orders."""
-    # TODO: Implement pending orders report query
-    return render_template('admin/report_pending_orders.html')
+    return render_template('admin/report_pending_orders.html',
+                           orders=get_pending_orders())

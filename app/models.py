@@ -98,6 +98,7 @@ class Book(Base):
         cascade='all, delete-orphan',
     )
     order_items = relationship('OrderItem', back_populates='book')
+    publisher_orders = relationship('PublisherOrder', back_populates='book')
 
     def __repr__(self):
         return f'<Book {self.isbn} - {self.title}>'
