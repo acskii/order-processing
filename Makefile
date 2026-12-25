@@ -1,7 +1,7 @@
 DB_NAME ?= bookstore
 DB_CMD ?= docker compose exec -T mysql mysql -u root -proot
 
-.PHONY: init test pdf all
+.PHONY: init test all
 
 all: init test
 
