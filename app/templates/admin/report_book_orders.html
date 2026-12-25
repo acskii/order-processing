@@ -1,19 +1,51 @@
 {% extends "base.html" %}
-{% block title %}Book Orders Report — Midad{% endblock %}
+{% block title %}Book Orders — Midad{% endblock %}
 {% block content %}
-<h1>Book Order Frequency</h1>
+<h1>Times a Book Was Ordered</h1>
+<p class="report-description">How many times a book was ordered from its publisher.</p>
 <form method="GET" class="report-form">
     <div class="form-row">
         <div class="form-group">
-            <label for="isbn">ISBN</label>
-            <input type="text" id="isbn" name="isbn" placeholder="Enter ISBN">
+            <label for="isbn">Book</label>
+            <select id="isbn" name="isbn">
+                {% for b in books %}
+                <option value="{{ b.isbn }}" {{ 'selected' if book and b.isbn == book.isbn }}>{{ b.title }} ({{ b.isbn }})</option>
+                {% endfor %}
+            </select>
         </div>
         <div class="form-group">
-            <button type="submit" class="btn btn-primary">Generate Report</button>
+            <button type="submit" class="btn btn-primary">Show orders</button>
         </div>
     </div>
 </form>
-<div class="report-results">
-    <p class="empty-state">Enter an ISBN and click Generate Report.</p>
+
+{% if book %}
+<div class="dashboard-stats">
+    <div class="stat-card">
+        <h3>Times ordered</h3>
+        <p class="stat-value">{{ orders|length }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Copies ordered</h3>
+        <p class="stat-value">{{ orders|sum(attribute='quantity') }}</p>
+    </div>
 </div>
+<table class="data-table">
+    <thead>
+        <tr><th>Order ID</th><th>Quantity</th><th>Date</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order.id }}</td>
+            <td>{{ order.quantity }}</td>
+            <td>{{ order.order_date.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>{{ order.status|capitalize }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty-state">{{ book.title }} has not been ordered yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
 {% endblock %}
