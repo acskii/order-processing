@@ -188,7 +188,7 @@ order-processing/
 └── docs/
     └── images/                  # Screenshots used in README
         └── midad-logo.png
-
+```
 ## Settings
 
 The defaults work without any setup. To change them, set these environment variables:
