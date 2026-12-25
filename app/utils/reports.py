@@ -5,7 +5,7 @@ from datetime import timedelta, datetime
 from sqlalchemy import select, func, and_
 
 from app import db
-from app.models import Book, CustomerOrder, OrderItem, User
+from app.models import Book, CustomerOrder, OrderItem, PublisherOrder, User
 
 
 def get_dashboard_stats():
@@ -18,7 +18,15 @@ def get_dashboard_stats():
     customers_count = db.scalar(
         select(func.count()).where(User.role == 'Customer')
     )
-    return {'books': books_count, 'sales': float(sales), 'customers': customers_count}
+    pending_count = db.scalar(
+        select(func.count()).where(PublisherOrder.status == 'pending')
+    )
+    return {
+        'books': books_count,
+        'sales': float(sales),
+        'customers': customers_count,
+        'pending': pending_count,
+    }
 
 
 def get_sales_by_date_range(start_date, end_date):
@@ -32,7 +40,7 @@ def get_sales_by_date_range(start_date, end_date):
 
     summary = db.execute(
         select(
-            func.count(CustomerOrder.id).distinct().label('orders'),
+            func.count(CustomerOrder.id.distinct()).label('orders'),
             func.coalesce(func.sum(OrderItem.quantity), 0).label('books_sold'),
             func.coalesce(func.sum(OrderItem.quantity * OrderItem.unit_price), 0).label('total'),
         )
@@ -113,4 +121,34 @@ def get_top_books_by_category(category, limit=3):
     return [
         {'isbn': r[0], 'title': r[1], 'books_sold': int(r[2])}
         for r in rows
+    ]
+
+
+def get_book_orders(isbn):
+    """Return every publisher order placed for one book, newest first."""
+    return db.scalars(
+        select(PublisherOrder)
+        .where(PublisherOrder.isbn == isbn)
+        .order_by(PublisherOrder.order_date.desc(), PublisherOrder.id.desc())
+    ).all()
+
+
+def get_pending_orders():
+    """Return the publisher orders that are not confirmed yet, oldest first."""
+    rows = db.execute(
+        select(PublisherOrder, Book.title)
+        .join(Book, PublisherOrder.isbn == Book.isbn)
+        .where(PublisherOrder.status == 'pending')
+        .order_by(PublisherOrder.order_date, PublisherOrder.id)
+    ).all()
+
+    return [
+        {
+            'id': o.id,
+            'isbn': o.isbn,
+            'title': title,
+            'quantity': o.quantity,
+            'order_date': o.order_date,
+        }
+        for o, title in rows
     ]

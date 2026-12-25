@@ -163,6 +163,7 @@ def checkout():
             .join(Book, CartItem.isbn == Book.isbn)
             .where(CartItem.user_id == user_id)
             .order_by(Book.isbn)
+            .with_for_update()
         ).all()
 
         if not items:
