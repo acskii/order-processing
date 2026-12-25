@@ -1,3 +1,8 @@
+# winget install GnuWin32.Make (and add it to PATH and use & "C:\Program Files (x86)\GnuWin32\bin\make.exe" test if all else fails)
+
+# docker compose exec -T mysql mysql -u root -proot bookstore -e "SHOW TRIGGERS\G"
+# Get-Content -Raw test/test_triggers.sql | docker compose exec -T mysql mysql -u root -proot --force bookstore
+
 """Flask application factory"""
 
 from flask import Flask
