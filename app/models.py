@@ -30,6 +30,8 @@ class User(UserMixin, Base):
         DateTime, server_default=func.now(), onupdate=func.now(), nullable=False
     )
 
+    orders = relationship('CustomerOrder', back_populates='user')
+
     def __repr__(self):
         return f'<User {self.username} ({self.role})>'
 
@@ -95,6 +97,7 @@ class Book(Base):
         back_populates='book',
         cascade='all, delete-orphan',
     )
+    order_items = relationship('OrderItem', back_populates='book')
 
     def __repr__(self):
         return f'<Book {self.isbn} - {self.title}>'
@@ -127,3 +130,62 @@ class BookAuthor(Base):
 
     book = relationship('Book', back_populates='authors')
     author = relationship('Author', back_populates='books')
+
+
+class CartItem(Base):
+    """A book in a customer's shopping cart."""
+
+    __tablename__ = 'cart_items'
+
+    user_id = Column(
+        Integer,
+        ForeignKey('users.id', ondelete='CASCADE'),
+        primary_key=True,
+    )
+    isbn = Column(
+        String(13),
+        ForeignKey('books.isbn', ondelete='CASCADE'),
+        primary_key=True,
+    )
+    quantity = Column(Integer, nullable=False)
+
+    user = relationship('User')
+    book = relationship('Book')
+
+
+class CustomerOrder(Base):
+    """A completed customer order."""
+
+    __tablename__ = 'customer_orders'
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
+    order_date = Column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+    total_price = Column(Numeric(10, 2), nullable=False)
+
+    user = relationship('User', back_populates='orders')
+    items = relationship('OrderItem', back_populates='order')
+
+
+class OrderItem(Base):
+    """A single line item within a customer order."""
+
+    __tablename__ = 'order_items'
+
+    order_id = Column(
+        Integer,
+        ForeignKey('customer_orders.id'),
+        primary_key=True,
+    )
+    isbn = Column(
+        String(13),
+        ForeignKey('books.isbn'),
+        primary_key=True,
+    )
+    quantity = Column(Integer, nullable=False)
+    unit_price = Column(Numeric(8, 2), nullable=False)
+
+    order = relationship('CustomerOrder', back_populates='items')
+    book = relationship('Book', back_populates='order_items')

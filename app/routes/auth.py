@@ -3,9 +3,9 @@ import re
 from flask import Blueprint, render_template, redirect, url_for, request, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from sqlalchemy import select, text
+from sqlalchemy import select, delete
 from app import db
-from app.models import User
+from app.models import User, CartItem
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -122,8 +122,7 @@ def login():
 def logout():
     username = current_user.username
     # Logging out empties the cart
-    db.execute(text("DELETE FROM cart_items WHERE user_id = :user_id"),
-               {'user_id': current_user.id})
+    db.execute(delete(CartItem).where(CartItem.user_id == current_user.id))
     db.commit()
     logout_user()
     flash(f'Goodbye, {username}. See you soon!', 'info')

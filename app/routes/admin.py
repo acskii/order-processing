@@ -5,7 +5,7 @@ from datetime import date
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
-from sqlalchemy import text
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from app import db
@@ -13,6 +13,7 @@ from app.utils.reports import (
     get_dashboard_stats, get_sales_by_date_range,
     get_top_books_by_category, get_top_customers,
 )
+from app.models import Book, Publisher, Author, BookAuthor
 
 CATEGORIES = ['Science', 'Art', 'Religion', 'History', 'Geography']
 
@@ -37,22 +38,32 @@ def dashboard():
 @admin_bp.route('/books')
 def books():
     """List all books with their stock."""
-    all_books = db.execute(text("""
-        SELECT b.isbn, b.title, b.category, b.price,
-               b.quantity_in_stock, b.threshold, p.name AS publisher
-        FROM books b
-        JOIN publishers p ON b.publisher_id = p.publisher_id
-        ORDER BY b.title
-    """)).mappings().all()
-    return render_template('admin/books.html', books=all_books)
+    results = db.execute(
+        select(Book, Publisher.name)
+        .join(Publisher)
+        .order_by(Book.title)
+    ).all()
+    books_list = [
+        {
+            'isbn': b.isbn,
+            'title': b.title,
+            'category': b.category,
+            'price': float(b.price),
+            'quantity_in_stock': b.quantity_in_stock,
+            'threshold': b.threshold,
+            'publisher': pub,
+        }
+        for b, pub in results
+    ]
+    return render_template('admin/books.html', books=books_list)
 
 
 @admin_bp.route('/books/add', methods=['GET', 'POST'])
 def add_book():
     """Add a new book with its authors."""
-    publishers = db.execute(text(
-        "SELECT publisher_id, name FROM publishers ORDER BY name"
-    )).mappings().all()
+    publishers = db.scalars(
+        select(Publisher).order_by(Publisher.name)
+    ).all()
 
     def show_form(error=None):
         if error:
@@ -80,7 +91,7 @@ def add_book():
         return show_form('Title is required (200 letters at most).')
     if category not in CATEGORIES:
         return show_form('Please choose a category.')
-    if publisher_id not in [p['publisher_id'] for p in publishers]:
+    if publisher_id not in [p.publisher_id for p in publishers]:
         return show_form('Please choose a publisher.')
     if year is None or not 1000 <= year <= date.today().year:
         return show_form('Please enter a valid year.')
@@ -93,37 +104,34 @@ def add_book():
 
     try:
         # save the book
-        db.execute(text("""
-            INSERT INTO books (isbn, title, publisher_id, publication_year,
-                               price, category, quantity_in_stock, threshold)
-            VALUES (:isbn, :title, :publisher_id, :year,
-                    :price, :category, :stock, :threshold)
-        """), {'isbn': isbn, 'title': title, 'publisher_id': publisher_id,
-               'year': year, 'price': price, 'category': category,
-               'stock': stock, 'threshold': threshold})
+        new_book = Book(
+            isbn=isbn,
+            title=title,
+            publisher_id=publisher_id,
+            publication_year=year,
+            price=price,
+            category=category,
+            quantity_in_stock=stock,
+            threshold=threshold,
+        )
+        db.add(new_book)
+        db.flush()
 
         # use each author if they exist, otherwise add them
-        author_ids = set()
         for name in authors:
             first, last = name.split(' ', 1)
-            names = {'first': first, 'last': last.strip()}
-            author_id = db.execute(text("""
-                SELECT author_id FROM authors
-                WHERE first_name = :first AND last_name = :last LIMIT 1
-            """), names).scalar()
-            if author_id is None:
-                author_id = db.execute(text("""
-                    INSERT INTO authors (first_name, last_name)
-                    VALUES (:first, :last)
-                """), names).lastrowid
-            author_ids.add(author_id)
-
-        # link the book to its authors
-        for author_id in author_ids:
-            db.execute(text("""
-                INSERT INTO book_authors (book_isbn, author_id)
-                VALUES (:isbn, :author_id)
-            """), {'isbn': isbn, 'author_id': author_id})
+            last = last.strip()
+            author = db.scalars(
+                select(Author).where(
+                    Author.first_name == first,
+                    Author.last_name == last,
+                )
+            ).first()
+            if author is None:
+                author = Author(first_name=first, last_name=last)
+                db.add(author)
+                db.flush()
+            db.add(BookAuthor(book_isbn=isbn, author_id=author.author_id))
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -139,15 +147,13 @@ def add_book():
 @admin_bp.route('/books/<isbn>/edit', methods=['GET', 'POST'])
 def edit_book(isbn):
     """Change the details or stock of a book."""
-    book = db.execute(
-        text("SELECT * FROM books WHERE isbn = :isbn"), {'isbn': isbn}
-    ).mappings().first()
+    book = db.scalars(select(Book).where(Book.isbn == isbn)).first()
     if book is None:
         abort(404)
 
-    publishers = db.execute(text(
-        "SELECT publisher_id, name FROM publishers ORDER BY name"
-    )).mappings().all()
+    publishers = db.scalars(
+        select(Publisher).order_by(Publisher.name)
+    ).all()
 
     def show_form(form, error=None):
         if error:
@@ -156,7 +162,16 @@ def edit_book(isbn):
                                publishers=publishers, categories=CATEGORIES)
 
     if request.method == 'GET':
-        return show_form(dict(book))
+        return show_form({
+            'isbn': book.isbn,
+            'title': book.title,
+            'category': book.category,
+            'publisher_id': book.publisher_id,
+            'publication_year': book.publication_year,
+            'price': float(book.price),
+            'quantity_in_stock': book.quantity_in_stock,
+            'threshold': book.threshold,
+        })
 
     title = request.form.get('title', '').strip()
     category = request.form.get('category', '')
@@ -170,7 +185,7 @@ def edit_book(isbn):
         return show_form(request.form, 'Title is required (200 letters at most).')
     if category not in CATEGORIES:
         return show_form(request.form, 'Please choose a category.')
-    if publisher_id not in [p['publisher_id'] for p in publishers]:
+    if publisher_id not in [p.publisher_id for p in publishers]:
         return show_form(request.form, 'Please choose a publisher.')
     if year is None or not 1000 <= year <= date.today().year:
         return show_form(request.form, 'Please enter a valid year.')
@@ -180,15 +195,13 @@ def edit_book(isbn):
         return show_form(request.form, 'Stock and threshold cannot be negative.')
 
     try:
-        db.execute(text("""
-            UPDATE books
-            SET title = :title, publisher_id = :publisher_id,
-                publication_year = :year, price = :price, category = :category,
-                quantity_in_stock = :stock, threshold = :threshold
-            WHERE isbn = :isbn
-        """), {'title': title, 'publisher_id': publisher_id, 'year': year,
-               'price': price, 'category': category, 'stock': stock,
-               'threshold': threshold, 'isbn': isbn})
+        book.title = title
+        book.publisher_id = publisher_id
+        book.publication_year = year
+        book.price = price
+        book.category = category
+        book.quantity_in_stock = stock
+        book.threshold = threshold
         db.commit()
     except SQLAlchemyError:
         db.rollback()

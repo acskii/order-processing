@@ -1,73 +1,116 @@
 """SQL queries for the admin dashboard and reports."""
 
-from datetime import timedelta
+from datetime import timedelta, datetime
 
-from sqlalchemy import text
+from sqlalchemy import select, func, and_
 
 from app import db
+from app.models import Book, CustomerOrder, OrderItem, User
 
 
 def get_dashboard_stats():
     """Return the numbers at the top of the dashboard."""
-    return db.execute(text("""
-        SELECT (SELECT COUNT(*) FROM books) AS books,
-               (SELECT COALESCE(SUM(total_price), 0) FROM customer_orders) AS sales,
-               (SELECT COUNT(*) FROM users WHERE role = 'Customer') AS customers
-    """)).mappings().first()
+    books_count = db.scalar(select(func.count()).select_from(Book))
+    sales = db.scalar(
+        select(func.coalesce(func.sum(CustomerOrder.total_price), 0))
+        .select_from(CustomerOrder)
+    )
+    customers_count = db.scalar(
+        select(func.count()).where(User.role == 'Customer')
+    )
+    return {'books': books_count, 'sales': float(sales), 'customers': customers_count}
 
 
 def get_sales_by_date_range(start_date, end_date):
     """Return the totals, and the sales of each book, between two dates."""
     # stop at the start of the next day, so the end date is included
-    dates = {'start': start_date, 'stop': end_date + timedelta(days=1)}
+    stop = end_date + timedelta(days=1)
+    date_filter = and_(
+        CustomerOrder.order_date >= start_date,
+        CustomerOrder.order_date < stop,
+    )
 
-    summary = db.execute(text("""
-        SELECT COUNT(DISTINCT o.id) AS orders,
-               COALESCE(SUM(i.quantity), 0) AS books_sold,
-               COALESCE(SUM(i.quantity * i.unit_price), 0) AS total
-        FROM customer_orders o
-        JOIN order_items i ON o.id = i.order_id
-        WHERE o.order_date >= :start AND o.order_date < :stop
-    """), dates).mappings().first()
+    summary = db.execute(
+        select(
+            func.count(CustomerOrder.id).distinct().label('orders'),
+            func.coalesce(func.sum(OrderItem.quantity), 0).label('books_sold'),
+            func.coalesce(func.sum(OrderItem.quantity * OrderItem.unit_price), 0).label('total'),
+        )
+        .select_from(CustomerOrder)
+        .join(OrderItem, CustomerOrder.id == OrderItem.order_id)
+        .where(date_filter)
+    ).mappings().first()
 
-    books = db.execute(text("""
-        SELECT b.isbn, b.title,
-               SUM(i.quantity) AS books_sold,
-               SUM(i.quantity * i.unit_price) AS total
-        FROM customer_orders o
-        JOIN order_items i ON o.id = i.order_id
-        JOIN books b ON i.isbn = b.isbn
-        WHERE o.order_date >= :start AND o.order_date < :stop
-        GROUP BY b.isbn, b.title
-        ORDER BY books_sold DESC, b.title
-    """), dates).mappings().all()
+    books = db.execute(
+        select(
+            Book.isbn,
+            Book.title,
+            func.sum(OrderItem.quantity).label('books_sold'),
+            func.sum(OrderItem.quantity * OrderItem.unit_price).label('total'),
+        )
+        .join(OrderItem, Book.isbn == OrderItem.isbn)
+        .join(CustomerOrder, OrderItem.order_id == CustomerOrder.id)
+        .where(date_filter)
+        .group_by(Book.isbn, Book.title)
+        .order_by(func.sum(OrderItem.quantity).desc(), Book.title)
+    ).all()
 
-    return summary, books
+    books_list = [
+        {'isbn': b[0], 'title': b[1], 'books_sold': int(b[2]), 'total': float(b[3])}
+        for b in books
+    ]
+
+    return summary, books_list
 
 
 def get_top_customers(limit=5):
     """Return the customers who spent the most in the last 3 months."""
-    return db.execute(text("""
-        SELECT u.username, u.first_name, u.last_name, u.email,
-               COUNT(o.id) AS orders,
-               SUM(o.total_price) AS total
-        FROM customer_orders o
-        JOIN users u ON o.user_id = u.id
-        WHERE o.order_date >= DATE_SUB(NOW(), INTERVAL 3 MONTH)
-        GROUP BY u.id, u.username, u.first_name, u.last_name, u.email
-        ORDER BY total DESC, u.username
-        LIMIT :limit
-    """), {'limit': limit}).mappings().all()
+    three_months_ago = datetime.now() - timedelta(days=90)
+    rows = db.execute(
+        select(
+            User.username,
+            User.first_name,
+            User.last_name,
+            User.email,
+            func.count(CustomerOrder.id).label('orders'),
+            func.sum(CustomerOrder.total_price).label('total'),
+        )
+        .join(CustomerOrder, User.id == CustomerOrder.user_id)
+        .where(CustomerOrder.order_date >= three_months_ago)
+        .group_by(User.id, User.username, User.first_name, User.last_name, User.email)
+        .order_by(func.sum(CustomerOrder.total_price).desc(), User.username)
+        .limit(limit)
+    ).all()
+
+    return [
+        {
+            'username': r[0],
+            'first_name': r[1],
+            'last_name': r[2],
+            'email': r[3],
+            'orders': r[4],
+            'total': float(r[5]),
+        }
+        for r in rows
+    ]
 
 
 def get_top_books_by_category(category, limit=3):
     """Return the best-selling books in one category."""
-    return db.execute(text("""
-        SELECT b.isbn, b.title, SUM(i.quantity) AS books_sold
-        FROM order_items i
-        JOIN books b ON i.isbn = b.isbn
-        WHERE b.category = :category
-        GROUP BY b.isbn, b.title
-        ORDER BY books_sold DESC, b.title
-        LIMIT :limit
-    """), {'category': category, 'limit': limit}).mappings().all()
+    rows = db.execute(
+        select(
+            Book.isbn,
+            Book.title,
+            func.sum(OrderItem.quantity).label('books_sold'),
+        )
+        .join(OrderItem, Book.isbn == OrderItem.isbn)
+        .where(Book.category == category)
+        .group_by(Book.isbn, Book.title)
+        .order_by(func.sum(OrderItem.quantity).desc(), Book.title)
+        .limit(limit)
+    ).all()
+
+    return [
+        {'isbn': r[0], 'title': r[1], 'books_sold': int(r[2])}
+        for r in rows
+    ]
