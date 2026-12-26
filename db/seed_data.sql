@@ -132,3 +132,40 @@ INSERT INTO book_authors (book_isbn, author_id) VALUES
     ('9780000000016', 7),
     ('9780000000017', 3),
     ('9780000000018', 10);
+
+-- Sample customers, password for all of them: test123
+INSERT INTO users (id, username, password_hash, first_name, last_name, email, phone, shipping_address, role) VALUES
+    (2, 'sara', 'pbkdf2:sha256:1000000$kWJZbvfPzDDsy3v9$c3ae25972fa695aa2bed727193fc7023da9ad20aac0f3b0e578cd8e1595f2f08',
+     'Sara', 'Ahmed', 'sara@test.com', '01000000002', 'Smouha, Alexandria', 'Customer'),
+    (3, 'omar', 'pbkdf2:sha256:1000000$kWJZbvfPzDDsy3v9$c3ae25972fa695aa2bed727193fc7023da9ad20aac0f3b0e578cd8e1595f2f08',
+     'Omar', 'Khaled', 'omar@test.com', '01000000003', 'Sidi Gaber, Alexandria', 'Customer'),
+    (4, 'nour', 'pbkdf2:sha256:1000000$kWJZbvfPzDDsy3v9$c3ae25972fa695aa2bed727193fc7023da9ad20aac0f3b0e578cd8e1595f2f08',
+     'Nour', 'Hassan', 'nour@test.com', '01000000004', 'Miami, Alexandria', 'Customer');
+
+-- Sample orders from the last 3 months
+INSERT INTO customer_orders (id, user_id, order_date, total_price) VALUES
+    (1, 2, NOW() - INTERVAL 75 DAY, 189.97),
+    (2, 3, NOW() - INTERVAL 50 DAY, 179.99),
+    (3, 4, NOW() - INTERVAL 30 DAY, 121.48),
+    (4, 2, NOW() - INTERVAL 12 DAY, 149.97),
+    (5, 3, NOW() - INTERVAL 5 DAY, 119.96),
+    (6, 4, NOW() - INTERVAL 2 DAY, 160.95);
+
+INSERT INTO order_items (order_id, isbn, quantity, unit_price) VALUES
+    (1, '9780596517748', 1, 89.99),
+    (1, '9780262535061', 2, 49.99),
+    (2, '9780000000015', 3, 45.00),
+    (2, '9780134494169', 1, 44.99),
+    (3, '9780262046831', 2, 39.99),
+    (3, '9780000000017', 1, 41.50),
+    (4, '9780596007127', 2, 39.99),
+    (4, '9781119568111', 1, 69.99),
+    (5, '9780596007126', 4, 29.99),
+    (6, '9780000000012', 2, 24.99),
+    (6, '9780000000018', 3, 36.99);
+
+-- Sample publisher orders
+INSERT INTO publisher_orders (isbn, quantity, order_date, status) VALUES
+    ('9780262033849', 20, NOW() - INTERVAL 3 DAY, 'pending'),
+    ('9780134494170', 20, NOW() - INTERVAL 20 DAY, 'confirmed'),
+    ('9780262535061', 20, NOW() - INTERVAL 40 DAY, 'confirmed');
