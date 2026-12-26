@@ -24,7 +24,7 @@
 |---|---|---|
 | Andrew Sameh | 9489 | Core Structure & Authentication & Search |
 | Galal Tamman | 9453 | Publisher Orders & Low Stock Trigger |
-| Mazen Elkashlan | 9445 | Cart & Checkout & Admin Panel & UI Re-design |
+| Mazen Elkashlan | 9445 | Cart & Checkout & Admin Panel & Reports & UI Re-design |
 | Mohamed Hassan | 9646 | Makefile, TestCases, PreventNeg Triggers & Final Report |
 
 ## Table of Contents
@@ -171,24 +171,29 @@ docker exec -it bookstore-db mysql -ubookstore -pbookstore bookstore
 
 ```text
 order-processing/
-├── main.py                      # Main application entry point (routes and UI logic)
-├── requirements.txt             # Python dependencies
-├── docker-compose.yml           # MySQL 8.0 container (service name: mysql)
-├── Makefile                     # Database init and trigger test commands
-├── README.md                    # Project documentation
-│
+├── main.py                 # starts the site
+├── config.py               # settings
+├── requirements.txt        # Python packages
+├── docker-compose.yml      # MySQL container
+├── Makefile                # rebuilds the database and tests the triggers
 ├── db/
-│   ├── schema.sql               # Database tables and constraints
-│   ├── triggers.sql             # LOW_STOCK and PREVENT_NEGATIVE_STOCK triggers
-│   └── seed_data.sql            # Sample data for books, publishers, admin, etc.
-│
+│   ├── schema.sql          # tables
+│   ├── triggers.sql        # LOW_STOCK and PREVENT_NEGATIVE_STOCK
+│   └── seed_data.sql       # sample data
 ├── test/
-│   └── test_triggers.sql        # Transactional trigger tests (CASE 1, 2, 3)
-│
-└── docs/
-    └── images/                  # Screenshots used in README
-        └── midad-logo.png
+│   └── test_triggers.sql   # trigger tests
+├── docs/
+│   ├── erd/                # ER diagram
+│   └── images/             # logo
+└── app/
+    ├── models.py           # one class for each table
+    ├── db_connector.py     # database connection
+    ├── routes/             # auth, shared, customer and admin pages
+    ├── utils/              # card checks and report queries
+    ├── templates/          # HTML pages
+    └── static/             # CSS, JavaScript, fonts and logo
 ```
+
 ## Settings
 
 The defaults work without any setup. To change them, set these environment variables:
